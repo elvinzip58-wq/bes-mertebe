@@ -417,6 +417,21 @@ html[data-tpl="vitrina"][data-mode="light"] #home > .mode-btn, html[data-tpl="vi
 html[data-tpl="vitrina"][data-mode="light"] #home > .lang-switch button { color: #141416; }
 html[data-tpl="vitrina"][data-mode="light"] #home > .lang-switch button.on { background: #141416; color: #fff; }
 @media (prefers-reduced-motion: reduce) { html[data-tpl="vitrina"] .cover-img, html[data-tpl="vitrina"] .brand, html[data-tpl="vitrina"] .home-actions > * { animation: none; } }
+/* ===== Sufra: подпись внизу главной и карточка под разделами (01.12) — тихо, в цветах шаблона ресторана ===== */
+.sf-line { display: block; text-align: center; margin: 10px auto 0; font-size: 12px; color: var(--muted); text-decoration: none; opacity: .85; }
+.sf-line b { color: var(--text); font-weight: 700; }
+.sf-mk { display: inline-block; width: 16px; height: 16px; border-radius: 5px; background: #1C2541; color: #fff; font: 800 11px/16px var(--font); text-align: center; vertical-align: -3px; margin-right: 5px; }
+.sf-mk i, .sf-big i { color: #E0434B; font-style: normal; }
+#sf-card-wrap { padding: 0 14px; }
+.sf-card { position: relative; max-width: 612px; margin: 6px auto 18px; padding: 14px 44px 14px 14px; display: flex; gap: 12px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.sf-card .sf-big { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #1C2541; color: #fff; font: 800 24px/38px var(--font); text-align: center; }
+.sf-card b { display: block; font-size: 14px; line-height: 1.3; }
+.sf-card small { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; margin-top: 3px; }
+.sf-card .sf-go { display: inline-block; margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--accent); }
+.sf-card .sf-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+html[data-tpl="vitrina"] .sf-line { color: rgba(255,255,255,.6); position: relative; z-index: 2; }
+html[data-tpl="vitrina"] .sf-line b { color: #fff; }
 </style>
 </head>
 <body>
@@ -450,6 +465,7 @@ html[data-tpl="vitrina"][data-mode="light"] #home > .lang-switch button.on { bac
     </div>
     <div class="socials" id="socials"></div>
     <div class="foot" id="foot"></div>
+    <a class="sf-line hidden" id="sf-line" target="_blank" rel="noopener"></a>
 </section>
 
 <!-- ===== МЕНЮ ===== -->
@@ -471,6 +487,7 @@ html[data-tpl="vitrina"][data-mode="light"] #home > .lang-switch button.on { bac
         <div class="cats hidden" id="cats"></div>
     </div>
     <div class="tiles hidden" id="tiles"></div>
+    <div id="sf-card-wrap" class="hidden"></div>
     <div class="svc-note hidden" id="svc-menu"></div>
     <div id="sections"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </section>
@@ -609,7 +626,8 @@ const FONTS = {
 //  ТЕКСТЫ НА ТРЁХ ЯЗЫКАХ
 // =====================================================================
 const I18N = {
-    ru: { openMenu: 'Открыть меню', callWaiter: 'Позвать официанта', askBill: 'Попросить счёт', cart: 'Корзина', yourOrder: 'Ваш заказ', total: 'Итого',
+    ru: { sfLine: 'Меню сделано на {S}', sfCardT: 'Такое QR-меню — для вашего ресторана', sfCardD: 'Касса, официанты и QR-меню в одной программе. Работает без интернета.', sfCardB: 'Подробнее →',
+        openMenu: 'Открыть меню', callWaiter: 'Позвать официанта', askBill: 'Попросить счёт', cart: 'Корзина', yourOrder: 'Ваш заказ', total: 'Итого',
         sendOrder: 'Отправить заказ', orderHint: 'Официант подтвердит заказ и передаст его на кухню', service: 'Обслуживание', cancel: 'Отмена',
         search: 'Найти блюдо…', notFound: 'Ничего не найдено', add: 'Добавить', choose: 'Выбрать', variants: 'Варианты', commentPh: '💬 Комментарий (без лука, не острое…)', open: 'Открыто', closed: 'Закрыто',
         table: 'Стол', viewOnly: 'Отсканируйте QR-код на столе, чтобы сделать заказ', wifi: 'Wi-Fi', copied: 'Пароль скопирован', map: 'Как добраться', call: 'Позвонить',
@@ -624,7 +642,8 @@ const I18N = {
         badge_spicy: 'Острое 🌶', badge_veg: 'Вегетарианское 🌿', badge_chef: 'От шефа', svcNote: 'Сервис {p}%', kitchen: 'Кухня', bar: 'Бар',
         menuSub: 'Блюда и напитки нашей кухни', contactUs: 'Связаться с нами', phone: 'Телефон', address: 'Адрес', interior: 'Интерьер и видео',
         dishVideo: 'Видео', tapSound: 'Нажмите — со звуком', videos: 'Видео', photos: 'Фото', language: 'Язык', dishes1: 'блюдо', dishes2: 'блюда', dishes5: 'блюд', rev1: 'отзыв', rev2: 'отзыва', rev5: 'отзывов' },
-    az: { openMenu: 'Menyunu aç', callWaiter: 'Ofisiantı çağır', askBill: 'Hesabı istə', cart: 'Səbət', yourOrder: 'Sifarişiniz', total: 'Cəmi',
+    az: { sfLine: 'Menyu {S} ilə hazırlanıb', sfCardT: 'Restoranınız üçün belə QR menyu', sfCardD: 'Kassa, ofisiant və QR menyu bir proqramda. İnternetsiz işləyir.', sfCardB: 'Ətraflı →',
+        openMenu: 'Menyunu aç', callWaiter: 'Ofisiantı çağır', askBill: 'Hesabı istə', cart: 'Səbət', yourOrder: 'Sifarişiniz', total: 'Cəmi',
         sendOrder: 'Sifarişi göndər', orderHint: 'Ofisiant sifarişi təsdiqləyib mətbəxə ötürəcək', service: 'Xidmət', cancel: 'Ləğv et',
         search: 'Yemək axtar…', notFound: 'Heç nə tapılmadı', add: 'Əlavə et', choose: 'Seçin', variants: 'Seçimlər', commentPh: '💬 Qeyd (soğansız, acısız…)', open: 'Açıqdır', closed: 'Bağlıdır',
         table: 'Masa', viewOnly: 'Sifariş üçün masadakı QR-kodu skan edin', wifi: 'Wi-Fi', copied: 'Şifrə kopyalandı', map: 'Necə gəlmək', call: 'Zəng et',
@@ -639,7 +658,8 @@ const I18N = {
         badge_spicy: 'Acı 🌶', badge_veg: 'Vegetarian 🌿', badge_chef: 'Şefdən', svcNote: 'Servis {p}%', kitchen: 'Mətbəx', bar: 'Bar',
         menuSub: 'Mətbəximizin yemək və içkiləri', contactUs: 'Bizimlə əlaqə', phone: 'Telefon', address: 'Ünvan', interior: 'İnteryer və videolar',
         dishVideo: 'Video', tapSound: 'Səslə baxmaq üçün toxunun', videos: 'Videolar', photos: 'Şəkillər', language: 'Dil', dishes1: 'yemək', dishes2: 'yemək', dishes5: 'yemək', rev1: 'rəy', rev2: 'rəy', rev5: 'rəy' },
-    en: { openMenu: 'Open menu', callWaiter: 'Call waiter', askBill: 'Ask for bill', cart: 'Cart', yourOrder: 'Your order', total: 'Total',
+    en: { sfLine: 'Menu made with {S}', sfCardT: 'A QR menu like this for your restaurant', sfCardD: 'POS, waiters and QR menu in one program. Works without internet.', sfCardB: 'Learn more →',
+        openMenu: 'Open menu', callWaiter: 'Call waiter', askBill: 'Ask for bill', cart: 'Cart', yourOrder: 'Your order', total: 'Total',
         sendOrder: 'Send order', orderHint: 'A waiter will confirm your order and pass it to the kitchen', service: 'Service', cancel: 'Cancel',
         search: 'Search dishes…', notFound: 'Nothing found', add: 'Add', choose: 'Choose', variants: 'Options', commentPh: '💬 Note (no onion, not spicy…)', open: 'Open', closed: 'Closed',
         table: 'Table', viewOnly: 'Scan the QR code on your table to order', wifi: 'Wi-Fi', copied: 'Password copied', map: 'Directions', call: 'Call us',
@@ -993,6 +1013,7 @@ function openMore() {
     openSheet('more-sheet');
 }
 function renderMenuView() {
+    setTimeout(() => { if (typeof renderSufraAd === 'function') renderSufraAd(); }, 0);
     if (!CATS.length) {
         $('tiles').classList.add('hidden'); $('cats').classList.add('hidden'); $('seg').classList.add('hidden');
         $('sections').innerHTML = MENU.length ? `<div class="loader">${esc(t('notFound'))}</div>` : $('sections').innerHTML;
@@ -1031,9 +1052,9 @@ function setSection(sec) {
     renderMenuView(); window.scrollTo(0, 0);
 }
 // внутри меню шаги не копятся: «←» и «назад» телефона — сразу на главный экран (22.10, владелец)
-function openCat(i) { CAT = i; history.replaceState(menuState(), ''); renderMenuView(); window.scrollTo(0, 0); }
+function openCat(i) { if (CATS[i]) gstat({ t: 'cat', name: (CATS[i].items[0] || {}).cat || CATS[i].title }); CAT = i; history.replaceState(menuState(), ''); renderMenuView(); window.scrollTo(0, 0); }
 // соседняя категория из строки сверху — без нового шага «назад» (назад — к плиткам)
-function pickCat(i) { if (i === CAT) return; CAT = i; history.replaceState(menuState(), ''); renderMenuView(); window.scrollTo(0, 0); }
+function pickCat(i) { if (i === CAT) return; if (CATS[i]) gstat({ t: 'cat', name: (CATS[i].items[0] || {}).cat || CATS[i].title }); CAT = i; history.replaceState(menuState(), ''); renderMenuView(); window.scrollTo(0, 0); }
 function cardHtml(d) {
     const q = cart[d.id] ? cart[d.id].qty : 0;
     // Без фото карточка просто текстовая — пустые заглушки выглядят непрофессионально
@@ -1208,7 +1229,7 @@ function flyToCart(ev) {
 let curProduct = null;
 function openProduct(id) {
     const d = findItem(id); if (!d) return;
-    curProduct = id;
+    curProduct = id; gstat({ t: 'dish', name: (d.raw && d.raw.name) || d.name });
     // ролик блюда крутится без звука; нажатие — на весь экран со звуком (как «Интерьер и видео»)
     const media = d.video
         ? `<div class="prod-vid" onclick="openDishVideo('${d.id}')"><video class="prod-ph" src="${esc(d.video)}" ${d.photo ? `poster="${esc(d.photo)}"` : ''} muted loop playsinline autoplay preload="auto"></video><span class="gplay">🔊 ${esc(t('tapSound'))}</span></div>`
@@ -1506,6 +1527,7 @@ async function init() {
     checkTourist(true); setInterval(() => { if (!document.hidden) checkTourist(false); }, 30000);
     history.replaceState({ screen: 'home' }, '');
     if (params.get('open') === 'menu') openMenu();
+    gstatOpen();
 }
 
 
@@ -1526,6 +1548,61 @@ window.addEventListener('message', e => {
     if (e.data.screen === 'menu' && $('menu').classList.contains('hidden')) { $('home').classList.add('hidden'); $('menu').classList.remove('hidden'); updateCart(); }
     if (e.data.screen === 'home' && $('home').classList.contains('hidden')) showHome();
 });
+// ===== Статистика меню и реклама Sufra (01.12) =====
+// Ресторану уходят только итоги: открыл меню, раздел, блюдо, показ/нажатие рекламы. Без имени и телефона гостя.
+const GSTAT = { q: [], t: null, ad: false, seen: {} };
+function gstat(ev, now) {
+    if (IS_PREVIEW) return;
+    GSTAT.q.push(ev); if (GSTAT.q.length >= 10 || now) return gstatFlush();
+    if (!GSTAT.t) GSTAT.t = setTimeout(gstatFlush, 4000);
+}
+function gstatFlush() {
+    clearTimeout(GSTAT.t); GSTAT.t = null;
+    if (!GSTAT.q.length) return Promise.resolve(null);
+    const ev = GSTAT.q.splice(0, 10);
+    let device = ''; try { device = guestDevice(); } catch (e) {}
+    return fetch(API + '/api/guest-stat', { method: 'POST', body: JSON.stringify({ device, ev }), keepalive: true })
+        .then(r => r.ok ? r.json() : null).catch(() => null);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) gstatFlush(); });
+function gstatOpen() {
+    if (IS_PREVIEW) return;
+    const ua = navigator.userAgent || '';
+    const os = /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : 'other';
+    gstat({ t: 'open', table: !!tableId, lang, os });
+    gstatFlush().then(j => { GSTAT.ad = !!(j && j.ad); renderSufraAd(); });
+}
+const SF_URL = () => 'https://sufraaz.com/?utm_source=qr-menu&utm_campaign=' + encodeURIComponent((location.hostname || '').split('.')[0] || 'menu');
+function sfHidden() { try { return sessionStorage.getItem('sf_ad_x') === '1'; } catch (e) { return false; } }
+function renderSufraAd() {
+    const line = $('sf-line'), wrap = $('sf-card-wrap');
+    if (!line || !wrap) return;
+    if (!GSTAT.ad) { line.classList.add('hidden'); wrap.classList.add('hidden'); return; }
+    line.href = SF_URL();
+    line.innerHTML = '<span class="sf-mk">s<i>.</i></span>' + esc(t('sfLine')).replace('{S}', '<b>Sufra</b>');
+    line.classList.remove('hidden');
+    line.onclick = () => { gstat({ t: 'ad', a: 'click', where: 'line' }, true); };
+    if (sfHidden() || $('tiles').classList.contains('hidden')) wrap.classList.add('hidden');
+    else {
+        wrap.innerHTML = '<a class="sf-card" id="sf-card" href="' + esc(SF_URL()) + '" target="_blank" rel="noopener"><span class="sf-big">s<i>.</i></span>' +
+            '<span><b>' + esc(t('sfCardT')) + '</b><small>' + esc(t('sfCardD')) + '</small><span class="sf-go">Sufra · ' + esc(t('sfCardB')) + '</span></span>' +
+            '<button class="sf-x" type="button" aria-label="×">×</button></a>';
+        wrap.classList.remove('hidden');
+        $('sf-card').onclick = e => {
+            if (e.target.closest('.sf-x')) { e.preventDefault(); try { sessionStorage.setItem('sf_ad_x', '1'); } catch (x) {} wrap.classList.add('hidden'); gstat({ t: 'ad', a: 'close', where: 'card' }, true); return; }
+            gstat({ t: 'ad', a: 'click', where: 'card' }, true);
+        };
+        sfWatch($('sf-card'), 'card');
+    }
+    sfWatch(line, 'line');
+}
+// «Увидел» = реклама на экране хотя бы на 60% не меньше секунды; считаем один раз за открытие меню
+const SF_IO = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(en => {
+    const k = en.target.dataset.sfk; if (!k || GSTAT.seen[k]) return;
+    if (en.isIntersecting) en.target._sfT = setTimeout(() => { if (GSTAT.seen[k]) return; GSTAT.seen[k] = 1; gstat({ t: 'ad', a: 'view', where: k }); }, 1000);
+    else clearTimeout(en.target._sfT);
+}), { threshold: 0.6 }) : null;
+function sfWatch(el, k) { if (!SF_IO || !el || el.dataset.sfk) return; el.dataset.sfk = k; SF_IO.observe(el); }
 init();
 </script>
 </body>
