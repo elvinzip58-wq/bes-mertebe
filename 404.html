@@ -509,9 +509,9 @@ html[data-tpl="vitrina"] .sf-line b { color: #fff; }
         <div class="cats hidden" id="cats"></div>
     </div>
     <div class="tiles hidden" id="tiles"></div>
-    <div id="sf-card-wrap" class="hidden"></div>
     <div class="svc-note hidden" id="svc-menu"></div>
     <div id="sections"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div id="sf-card-wrap" class="hidden"></div>
 </section>
 
 <button class="cartbar" id="cartbar" onclick="openCart()"><span class="cnt" id="cart-cnt">0</span><span data-t="cart"></span><span id="cart-sum">0 ₼</span></button>
@@ -1021,7 +1021,8 @@ function buildMenu() {
 }
 
 // ----- Кухня | Бар → плитки категорий → блюда одной категории (21.10, как в терминале) -----
-let SEC = 'KUXNYA', CAT = -1;   // открытый раздел и категория (-1 — плитки категорий)
+let SEC = 'KUXNYA', CAT = -1;
+let SF_TOP = false;   // 02.12: карточка Sufra — внизу верхнего уровня раздела (плитки групп или, если группа одна, сразу блюда — как «QƏLYAN»)   // открытый раздел и категория (-1 — плитки категорий)
 // раздел блюда: Кухня, Бар или свой (05.11, «Setlər» — название группы как есть)
 function secOf(d) { return d.main && d.main !== 'KUXNYA' ? d.main : 'KUXNYA'; }
 // 12.11: название раздела на языке гостя — Кухня/Бар из словаря, свои разделы (QƏLYAN, SETLƏR…) — из переводов админки
@@ -1097,7 +1098,7 @@ function openMore() {
 }
 function renderMenuView() {
     setTimeout(() => { if (typeof renderSufraAd === 'function') renderSufraAd(); }, 0);
-    if (!CATS.length) {
+    if (!CATS.length) { SF_TOP = false;
         $('tiles').classList.add('hidden'); $('cats').classList.add('hidden'); $('seg').classList.add('hidden');
         $('sections').innerHTML = MENU.length ? `<div class="loader">${esc(t('notFound'))}</div>` : $('sections').innerHTML;
         return;
@@ -1117,11 +1118,13 @@ function renderMenuView() {
         CAT = -1;
         $('tiles').innerHTML = galTile() + list.map(x => `<button class="tile" type="button" onclick="openCat(${CATS.indexOf(x)})"${v ? phVar(x.photo) : ''}><b>${esc(x.title)}</b><small>${v ? esc(plural(x.items.length, 'dishes')) : x.items.length}</small></button>`).join('');
         $('tiles').classList.remove('hidden'); $('cats').classList.add('hidden'); $('sections').innerHTML = '';
+        SF_TOP = true;
         return;
     }
     $('cats').innerHTML = (gal.length ? `<button class="cat gal-cat ${CAT === GAL ? 'on' : ''}" onclick="pickCat(${GAL})"${v ? phVar(safeUrl((gal.find(x => x.type === 'photo') || {}).src || gal[0].poster)) : ''}>${uiIcon('film')}${esc(t('interior'))}</button>` : '') +
         list.map(x => { const i = CATS.indexOf(x); return `<button class="cat ${i === CAT ? 'on' : ''}" data-i="${i}" onclick="pickCat(${i})"${v ? phVar(x.photo) : ''}>${esc(x.title)}</button>`; }).join('');
     $('cats').classList.remove('hidden'); $('tiles').classList.add('hidden');
+    SF_TOP = CAT !== GAL && list.length === 1;
     if (CAT === GAL) renderGallery();
     else $('sections').innerHTML = `<div class="section"><h3>${esc(c.title)}</h3><div class="items ${window.LAYOUT}">${guestCards(c.items)}</div></div>`;
     const on = document.querySelector('.cat.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -1665,7 +1668,7 @@ function renderSufraAd() {
     line.innerHTML = '<span class="sf-mk">s<i>.</i></span>' + esc(t('sfLine')).replace('{S}', '<b>Sufra</b>');
     line.classList.remove('hidden');
     line.onclick = () => { gstat({ t: 'ad', a: 'click', where: 'line' }, true); };
-    if (sfHidden() || $('tiles').classList.contains('hidden')) wrap.classList.add('hidden');
+    if (sfHidden() || !SF_TOP) wrap.classList.add('hidden');
     else {
         wrap.innerHTML = '<a class="sf-card" id="sf-card" href="' + esc(SF_URL()) + '" target="_blank" rel="noopener"><span class="sf-big">s<i>.</i></span>' +
             '<span><b>' + esc(t('sfCardT')) + '</b><small>' + esc(t('sfCardD')) + '</small><span class="sf-go">Sufra · ' + esc(t('sfCardB')) + '</span></span>' +
