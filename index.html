@@ -162,8 +162,8 @@ img { display: block; }
 .total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; padding: 16px 0 4px; }
 .search-in { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; font-size: 16px; outline: none; font-family: inherit; margin-bottom: 12px; }
 .stars { display: flex; justify-content: center; gap: 8px; margin: 10px 0 16px; }
-.stars button { border: none; background: none; font-size: 40px; cursor: pointer; filter: grayscale(1); opacity: .35; transition: .15s; }
-.stars button.on { filter: none; opacity: 1; transform: scale(1.08); }
+.stars button { border: none; background: none; padding: 2px; cursor: pointer; transition: transform .15s; line-height: 0; }
+.stars button.on { transform: scale(1.06); }
 textarea.comment { min-height: 90px; resize: vertical; }
 
 
@@ -303,6 +303,28 @@ html[data-tpl="wine-steak"] .section h3 {
 .ic-svg { width: 21px; height: 21px; display: block; flex-shrink: 0; }
 .tb-search .ic-svg { width: 18px; height: 18px; }
 .mode-btn .ic-svg { width: 20px; height: 20px; }
+/* 02.12 линейные значки вместо эмодзи */
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.seg button .ic-svg { width: 18px; height: 18px; }
+.act .ic .ic-svg { width: 21px; height: 21px; }
+.bb-ic .ic-svg { width: 24px; height: 24px; }
+.fab { display: flex; align-items: center; justify-content: center; color: var(--text); }
+.fab .ic-svg { width: 24px; height: 24px; }
+.table-chip .ic-svg { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+#sp-title .ic-svg, .h-ic .ic-svg { display: inline-block; width: 20px; height: 20px; vertical-align: -3px; margin-right: 6px; }
+.h-ic { display: inline; }
+.badge .ic-svg { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; stroke-width: 2.2; }
+.gplay .ic-svg { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+.toast { display: flex; align-items: center; gap: 9px; }
+.toast .ic-svg { width: 19px; height: 19px; flex-shrink: 0; }
+.toast span { text-align: left; }
+.toast.err .ic-svg { color: #E5484D; }
+.star-ic { display: inline-block; color: #F5B83D; }
+.r-rating .star-ic { width: 17px; height: 17px; }
+.stars button .star-ic { width: 40px; height: 40px; color: var(--muted); }
+.stars button.on .star-ic { color: #F5B83D; }
+.tile b .ic-svg, .cat .ic-svg { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: 6px; }
+.v-soc a .ic-svg { width: 20px; height: 20px; }
 .totop { display: flex; align-items: center; justify-content: center; }
 .totop { position: fixed; left: 16px; bottom: calc(16px + var(--safe-b)); z-index: 45; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border);
     background: var(--surface); color: var(--text); font-size: 20px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.25);
@@ -455,10 +477,10 @@ html[data-tpl="vitrina"] .sf-line b { color: #fff; }
     </div>
     <div class="home-actions">
         <!-- одна кнопка; «Кухня | Бар» — уже внутри меню (21.10, владелец) -->
-        <button class="big-btn" onclick="openMenu()"><span class="bb-ic">🍽️</span><span class="bb-tx"><span data-t="openMenu"></span><small data-t="menuSub"></small></span><span class="bb-ch">›</span></button>
+        <button class="big-btn" onclick="openMenu()"><span class="bb-ic" data-ic="book"></span><span class="bb-tx"><span data-t="openMenu"></span><small data-t="menuSub"></small></span><span class="bb-ch">›</span></button>
         <div class="act-row" id="service-row">
-            <button class="act" id="btn-waiter" onclick="askService('waiter')"><div class="ic">🛎️</div><div class="tx"><b data-t="callWaiter"></b></div></button>
-            <button class="act" id="btn-bill" onclick="askService('bill')"><div class="ic">🧾</div><div class="tx"><b data-t="askBill"></b></div></button>
+            <button class="act" id="btn-waiter" onclick="askService('waiter')"><div class="ic" data-ic="bell"></div><div class="tx"><b data-t="callWaiter"></b></div></button>
+            <button class="act" id="btn-bill" onclick="askService('bill')"><div class="ic" data-ic="bill"></div><div class="tx"><b data-t="askBill"></b></div></button>
         </div>
         <div id="info-acts"></div>
         <div class="v-contacts hidden" id="v-contacts"></div>
@@ -481,8 +503,8 @@ html[data-tpl="vitrina"] .sf-line b { color: #fff; }
             <button class="ibtn mode-btn" type="button" onclick="toggleMode()" aria-label="Тема"></button>
         </div>
         <div class="seg" id="seg">
-            <button type="button" data-sec="KUXNYA" onclick="setSection('KUXNYA')">🍽️ <span data-t="kitchen"></span></button>
-            <button type="button" data-sec="BAR" onclick="setSection('BAR')">🍸 <span data-t="bar"></span></button>
+            <button type="button" data-sec="KUXNYA" onclick="setSection('KUXNYA')"><svg class="ic-svg" data-ic="kitchen"></svg><span data-t="kitchen"></span></button>
+            <button type="button" data-sec="BAR" onclick="setSection('BAR')"><svg class="ic-svg" data-ic="bar"></svg><span data-t="bar"></span></button>
         </div>
         <div class="cats hidden" id="cats"></div>
     </div>
@@ -493,7 +515,7 @@ html[data-tpl="vitrina"] .sf-line b { color: #fff; }
 </section>
 
 <button class="cartbar" id="cartbar" onclick="openCart()"><span class="cnt" id="cart-cnt">0</span><span data-t="cart"></span><span id="cart-sum">0 ₼</span></button>
-<button class="fab hidden" id="fab" onclick="openSheet('service-sheet')">🛎️</button>
+<button class="fab hidden" id="fab" onclick="openSheet('service-sheet')" data-ic="bell"></button>
 <button class="totop" id="totop" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Наверх" data-ic="up"></button>
 
 <!-- ===== ЛИСТЫ ===== -->
@@ -525,8 +547,8 @@ html[data-tpl="vitrina"] .sf-line b { color: #fff; }
     <div class="grip"></div>
     <h2 data-t="service"></h2>
     <div style="display:flex; flex-direction:column; gap:10px;">
-        <button class="act" onclick="askService('waiter')"><div class="ic">🛎️</div><div class="tx"><b data-t="callWaiter"></b></div><span class="chev">›</span></button>
-        <button class="act" onclick="askService('bill')"><div class="ic">🧾</div><div class="tx"><b data-t="askBill"></b></div><span class="chev">›</span></button>
+        <button class="act" onclick="askService('waiter')"><div class="ic" data-ic="bell"></div><div class="tx"><b data-t="callWaiter"></b></div><span class="chev">›</span></button>
+        <button class="act" onclick="askService('bill')"><div class="ic" data-ic="bill"></div><div class="tx"><b data-t="askBill"></b></div><span class="chev">›</span></button>
     </div>
 </div>
 
@@ -563,7 +585,7 @@ html[data-tpl="vitrina"] .sf-line b { color: #fff; }
 
 <div class="sheet" id="gps-sheet">
     <div class="grip"></div>
-    <h2>📍 <span id="gps-title" data-t="gpsTitle"></span></h2>
+    <h2><span class="h-ic" data-ic="pin"></span> <span id="gps-title" data-t="gpsTitle"></span></h2>
     <p class="muted" id="gps-text" data-t="gpsText"></p>
     <div id="gps-help" class="muted" style="font-size:14px;line-height:1.45;margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
     <div class="sheet-foot">
@@ -629,49 +651,49 @@ const I18N = {
     ru: { sfLine: 'Меню сделано на {S}', sfCardT: 'Такое QR-меню — для вашего ресторана', sfCardD: 'Касса, официанты и QR-меню в одной программе.', sfCardB: 'Подробнее →',
         openMenu: 'Открыть меню', callWaiter: 'Позвать официанта', askBill: 'Попросить счёт', cart: 'Корзина', yourOrder: 'Ваш заказ', total: 'Итого',
         sendOrder: 'Отправить заказ', orderHint: 'Официант подтвердит заказ и передаст его на кухню', service: 'Обслуживание', cancel: 'Отмена',
-        search: 'Найти блюдо…', notFound: 'Ничего не найдено', add: 'Добавить', choose: 'Выбрать', variants: 'Варианты', commentPh: '💬 Комментарий (без лука, не острое…)', open: 'Открыто', closed: 'Закрыто',
+        search: 'Найти блюдо…', notFound: 'Ничего не найдено', add: 'Добавить', choose: 'Выбрать', variants: 'Варианты', commentPh: 'Комментарий (без лука, не острое…)', open: 'Открыто', closed: 'Закрыто',
         table: 'Стол', viewOnly: 'Отсканируйте QR-код на столе, чтобы сделать заказ', wifi: 'Wi-Fi', copied: 'Пароль скопирован', map: 'Как добраться', call: 'Позвонить',
         hours: 'Часы работы', review: 'Оставить отзыв', reviewTitle: 'Как вам у нас?', reviewText: 'Ваш отзыв увидит только администрация ресторана',
-        reviewPh: 'Что понравилось, что улучшить?', contactPh: 'Имя или телефон (необязательно)', send: 'Отправить', thanks: 'Спасибо за отзыв! 💛',
-        chooseStars: 'Поставьте оценку', confirmWaiter: 'Позвать официанта к столу?', confirmBill: 'Попросить счёт?', yes: 'Да', sent: 'Отправлено ✅',
-        waitConfirm: 'Заказ отправлен! Ждём подтверждения официанта…', accepted: '✅ Официант принял ваш заказ', acceptedWaiter: '✅ Официант идёт к вам',
-        acceptedBill: '✅ Официант несёт счёт', rejected: '❌ Официант не подтвердил запрос. Пожалуйста, обратитесь к персоналу.',
+        reviewPh: 'Что понравилось, что улучшить?', contactPh: 'Имя или телефон (необязательно)', send: 'Отправить', thanks: 'Спасибо за отзыв!',
+        chooseStars: 'Поставьте оценку', confirmWaiter: 'Позвать официанта к столу?', confirmBill: 'Попросить счёт?', yes: 'Да', sent: 'Отправлено',
+        waitConfirm: 'Заказ отправлен! Ждём подтверждения официанта…', accepted: 'Официант принял ваш заказ', acceptedWaiter: 'Официант идёт к вам',
+        acceptedBill: 'Официант несёт счёт', rejected: 'Официант не подтвердил запрос. Пожалуйста, обратитесь к персоналу.',
         tooMany: 'Слишком много запросов, подождите', movedTo: 'Ваш стол теперь', netErr: 'Нет связи с рестораном', wait: 'Запрос уже отправлен, подождите', empty: 'Корзина пуста',
         stop: 'Нет в наличии', left: 'Осталось', gpsTitle: 'Нужна геолокация', gpsText: 'Разрешите доступ к местоположению, чтобы сделать заказ: так мы защищаем ресторан от ложных заказов.',
         far: 'Вы слишком далеко от ресторана. Заказы принимаются только внутри.', menuErr: 'Не удалось загрузить меню', badge_new: 'Новинка', badge_hit: 'Хит',
-        badge_spicy: 'Острое 🌶', badge_veg: 'Вегетарианское 🌿', badge_chef: 'От шефа', svcNote: 'Сервис {p}%', kitchen: 'Кухня', bar: 'Бар',
+        badge_spicy: 'Острое', badge_veg: 'Вегетарианское', badge_chef: 'От шефа', svcNote: 'Сервис {p}%', kitchen: 'Кухня', bar: 'Бар',
         menuSub: 'Блюда и напитки нашей кухни', contactUs: 'Связаться с нами', phone: 'Телефон', address: 'Адрес', interior: 'Интерьер и видео',
         dishVideo: 'Видео', tapSound: 'Нажмите — со звуком', videos: 'Видео', photos: 'Фото', language: 'Язык', dishes1: 'блюдо', dishes2: 'блюда', dishes5: 'блюд', rev1: 'отзыв', rev2: 'отзыва', rev5: 'отзывов' },
     az: { sfLine: 'Menyu {S} ilə hazırlanıb', sfCardT: 'Restoranınız üçün belə QR menyu', sfCardD: 'Kassa, ofisiant və QR menyu bir proqramda.', sfCardB: 'Ətraflı →',
         openMenu: 'Menyunu aç', callWaiter: 'Ofisiantı çağır', askBill: 'Hesabı istə', cart: 'Səbət', yourOrder: 'Sifarişiniz', total: 'Cəmi',
         sendOrder: 'Sifarişi göndər', orderHint: 'Ofisiant sifarişi təsdiqləyib mətbəxə ötürəcək', service: 'Xidmət', cancel: 'Ləğv et',
-        search: 'Yemək axtar…', notFound: 'Heç nə tapılmadı', add: 'Əlavə et', choose: 'Seçin', variants: 'Seçimlər', commentPh: '💬 Qeyd (soğansız, acısız…)', open: 'Açıqdır', closed: 'Bağlıdır',
+        search: 'Yemək axtar…', notFound: 'Heç nə tapılmadı', add: 'Əlavə et', choose: 'Seçin', variants: 'Seçimlər', commentPh: 'Qeyd (soğansız, acısız…)', open: 'Açıqdır', closed: 'Bağlıdır',
         table: 'Masa', viewOnly: 'Sifariş üçün masadakı QR-kodu skan edin', wifi: 'Wi-Fi', copied: 'Şifrə kopyalandı', map: 'Necə gəlmək', call: 'Zəng et',
         hours: 'İş saatları', review: 'Rəy yaz', reviewTitle: 'Bizdə necə idi?', reviewText: 'Rəyinizi yalnız restoran rəhbərliyi görəcək',
-        reviewPh: 'Nə xoşunuza gəldi, nəyi yaxşılaşdıraq?', contactPh: 'Ad və ya telefon (məcburi deyil)', send: 'Göndər', thanks: 'Rəyiniz üçün təşəkkürlər! 💛',
-        chooseStars: 'Qiymət verin', confirmWaiter: 'Ofisiantı masaya çağıraq?', confirmBill: 'Hesabı istəyək?', yes: 'Bəli', sent: 'Göndərildi ✅',
-        waitConfirm: 'Sifariş göndərildi! Ofisiantın təsdiqini gözləyirik…', accepted: '✅ Ofisiant sifarişinizi qəbul etdi', acceptedWaiter: '✅ Ofisiant gəlir',
-        acceptedBill: '✅ Ofisiant hesabı gətirir', rejected: '❌ Ofisiant sorğunu təsdiqləmədi. Zəhmət olmasa, işçiyə müraciət edin.',
+        reviewPh: 'Nə xoşunuza gəldi, nəyi yaxşılaşdıraq?', contactPh: 'Ad və ya telefon (məcburi deyil)', send: 'Göndər', thanks: 'Rəyiniz üçün təşəkkürlər!',
+        chooseStars: 'Qiymət verin', confirmWaiter: 'Ofisiantı masaya çağıraq?', confirmBill: 'Hesabı istəyək?', yes: 'Bəli', sent: 'Göndərildi',
+        waitConfirm: 'Sifariş göndərildi! Ofisiantın təsdiqini gözləyirik…', accepted: 'Ofisiant sifarişinizi qəbul etdi', acceptedWaiter: 'Ofisiant gəlir',
+        acceptedBill: 'Ofisiant hesabı gətirir', rejected: 'Ofisiant sorğunu təsdiqləmədi. Zəhmət olmasa, işçiyə müraciət edin.',
         tooMany: 'Çox sorğu, bir az gözləyin', movedTo: 'Masanız indi', netErr: 'Restoranla əlaqə yoxdur', wait: 'Sorğu artıq göndərilib, gözləyin', empty: 'Səbət boşdur',
         stop: 'Bitib', left: 'Qalıb', gpsTitle: 'Məkan lazımdır', gpsText: 'Sifariş üçün məkana icazə verin: bu, restoranı saxta sifarişlərdən qoruyur.',
         far: 'Restorandan çox uzaqdasınız. Sifarişlər yalnız içəridə qəbul olunur.', menuErr: 'Menyu yüklənmədi', badge_new: 'Yeni', badge_hit: 'Hit',
-        badge_spicy: 'Acı 🌶', badge_veg: 'Vegetarian 🌿', badge_chef: 'Şefdən', svcNote: 'Servis {p}%', kitchen: 'Mətbəx', bar: 'Bar',
+        badge_spicy: 'Acı', badge_veg: 'Vegetarian', badge_chef: 'Şefdən', svcNote: 'Servis {p}%', kitchen: 'Mətbəx', bar: 'Bar',
         menuSub: 'Mətbəximizin yemək və içkiləri', contactUs: 'Bizimlə əlaqə', phone: 'Telefon', address: 'Ünvan', interior: 'İnteryer və videolar',
         dishVideo: 'Video', tapSound: 'Səslə baxmaq üçün toxunun', videos: 'Videolar', photos: 'Şəkillər', language: 'Dil', dishes1: 'yemək', dishes2: 'yemək', dishes5: 'yemək', rev1: 'rəy', rev2: 'rəy', rev5: 'rəy' },
     en: { sfLine: 'Menu made with {S}', sfCardT: 'A QR menu like this for your restaurant', sfCardD: 'POS, waiters and QR menu in one program.', sfCardB: 'Learn more →',
         openMenu: 'Open menu', callWaiter: 'Call waiter', askBill: 'Ask for bill', cart: 'Cart', yourOrder: 'Your order', total: 'Total',
         sendOrder: 'Send order', orderHint: 'A waiter will confirm your order and pass it to the kitchen', service: 'Service', cancel: 'Cancel',
-        search: 'Search dishes…', notFound: 'Nothing found', add: 'Add', choose: 'Choose', variants: 'Options', commentPh: '💬 Note (no onion, not spicy…)', open: 'Open', closed: 'Closed',
+        search: 'Search dishes…', notFound: 'Nothing found', add: 'Add', choose: 'Choose', variants: 'Options', commentPh: 'Note (no onion, not spicy…)', open: 'Open', closed: 'Closed',
         table: 'Table', viewOnly: 'Scan the QR code on your table to order', wifi: 'Wi-Fi', copied: 'Password copied', map: 'Directions', call: 'Call us',
         hours: 'Opening hours', review: 'Leave a review', reviewTitle: 'How was your visit?', reviewText: 'Only the restaurant management will see your review',
-        reviewPh: 'What did you like, what can we improve?', contactPh: 'Name or phone (optional)', send: 'Send', thanks: 'Thank you for your feedback! 💛',
-        chooseStars: 'Please choose a rating', confirmWaiter: 'Call a waiter to your table?', confirmBill: 'Ask for the bill?', yes: 'Yes', sent: 'Sent ✅',
-        waitConfirm: 'Order sent! Waiting for the waiter to confirm…', accepted: '✅ The waiter accepted your order', acceptedWaiter: '✅ A waiter is coming',
-        acceptedBill: '✅ The waiter is bringing the bill', rejected: '❌ The request was not confirmed. Please ask the staff.',
+        reviewPh: 'What did you like, what can we improve?', contactPh: 'Name or phone (optional)', send: 'Send', thanks: 'Thank you for your feedback!',
+        chooseStars: 'Please choose a rating', confirmWaiter: 'Call a waiter to your table?', confirmBill: 'Ask for the bill?', yes: 'Yes', sent: 'Sent',
+        waitConfirm: 'Order sent! Waiting for the waiter to confirm…', accepted: 'The waiter accepted your order', acceptedWaiter: 'A waiter is coming',
+        acceptedBill: 'The waiter is bringing the bill', rejected: 'The request was not confirmed. Please ask the staff.',
         tooMany: 'Too many requests, please wait', movedTo: 'Your table is now', netErr: 'No connection to the restaurant', wait: 'Request already sent, please wait', empty: 'Cart is empty',
         stop: 'Sold out', left: 'Left', gpsTitle: 'Location needed', gpsText: 'Please allow location access to order: this protects the restaurant from fake orders.',
         far: 'You are too far from the restaurant. Orders are accepted inside only.', menuErr: 'Could not load the menu', badge_new: 'New', badge_hit: 'Bestseller',
-        badge_spicy: 'Spicy 🌶', badge_veg: 'Vegetarian 🌿', badge_chef: "Chef's choice", svcNote: 'Service {p}%', kitchen: 'Kitchen', bar: 'Bar',
+        badge_spicy: 'Spicy', badge_veg: 'Vegetarian', badge_chef: "Chef's choice", svcNote: 'Service {p}%', kitchen: 'Kitchen', bar: 'Bar',
         menuSub: 'Dishes and drinks from our kitchen', contactUs: 'Contact us', phone: 'Phone', address: 'Address', interior: 'Interior & videos',
         dishVideo: 'Video', tapSound: 'Tap for sound', videos: 'Videos', photos: 'Photos', language: 'Language', dishes1: 'dish', dishes2: 'dishes', dishes5: 'dishes', rev1: 'review', rev2: 'reviews', rev5: 'reviews' }
 };
@@ -694,10 +716,72 @@ const UI_ICONS = {
     menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
     moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
-    up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>'
+    up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+    // 02.12 (владелец: «эмодзи мультяшные — сделай солидные»): разделы меню и кнопки главной — тем же тонким пером
+    kitchen: '<path d="M7 3v18"/><path d="M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.2 1.2-3.2 3.6-3.2 7.2V13H17"/>',
+    bar: '<path d="M4 4h16l-8 9z"/><path d="M12 13v7"/><path d="M8 20h8"/><path d="M7 7.5h10"/>',
+    hookah: '<path d="M9.5 3h5l-1 3h-3z"/><path d="M12 6v6"/><path d="M10 8.5h4"/><path d="M9.5 12h5v2.4A4.2 4.2 0 0 1 16.2 21H7.8a4.2 4.2 0 0 1 1.7-6.6z"/><path d="M15 16c2.8 0 4.6-1.2 5-4.5"/>',
+    sets: '<path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8"/><path d="M10.5 8h3"/><path d="M2.5 20h19"/>',
+    dessert: '<path d="M4 20h16"/><path d="M5 20v-7h14v7"/><path d="M5 16.5c1.5 1 2.8 1 4.2 0s2.8-1 4.2 0 2.8 1 4.2 0"/><path d="M12 13V9.5"/><path d="M12 6.5c.8-.9.8-1.9 0-3-.8 1.1-.8 2.1 0 3z"/>',
+    coffee: '<path d="M4 9h13v4.5A5.5 5.5 0 0 1 11.5 19h-2A5.5 5.5 0 0 1 4 13.5z"/><path d="M17 10.5h1.2a2.3 2.3 0 0 1 0 4.6H16.5"/><path d="M8 3.5c-.7.8-.7 1.7 0 2.5M12 3.5c-.7.8-.7 1.7 0 2.5"/><path d="M4 21h13"/>',
+    pizza: '<path d="M12 21L3.5 6.5c5.2-3.3 11.8-3.3 17 0z"/><path d="M5.3 9.6c4.3-2.3 9.1-2.3 13.4 0"/><circle cx="10" cy="12" r="1"/><circle cx="14" cy="14.5" r="1"/>',
+    soup: '<path d="M3 12h18a9 8 0 0 1-18 0z"/><path d="M8 4c-.7.9-.7 2 0 3M12 3.5c-.7.9-.7 2 0 3M16 4c-.7.9-.7 2 0 3"/>',
+    salad: '<path d="M5 19C5 10.5 10 5.5 20 4.5 19 14 14 19 5 19z"/><path d="M5 19l8.5-8.5"/>',
+    meat: '<path d="M3 21L21 3"/><rect x="6.4" y="12.6" width="5" height="5" rx="1.2" transform="rotate(45 8.9 15.1)"/><rect x="12.6" y="6.4" width="5" height="5" rx="1.2" transform="rotate(45 15.1 8.9)"/>',
+    fish: '<path d="M4 12c3.2-3.7 6.4-5.3 9.6-5.3S19.3 9 21 12c-1.7 3-4.2 5.3-7.4 5.3S7.2 15.7 4 12z"/><path d="M4 12L1.5 8.5M4 12l-2.5 3.5"/><circle cx="16.3" cy="10.8" r=".6" fill="currentColor"/>',
+    beer: '<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 11h2a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2"/><path d="M5 8a2.5 2.5 0 0 1 2.5-3.2 3 3 0 0 1 5 0A2.5 2.5 0 0 1 15 8"/><path d="M8.5 12v5M11.5 12v5"/>',
+    wine: '<path d="M7 3h10l-.4 5a4.6 4.6 0 0 1-9.2 0z"/><path d="M7.3 7h9.4"/><path d="M12 12.6V20"/><path d="M8 21h8"/>',
+    drinks: '<path d="M6 8h12l-1.4 12.1a1 1 0 0 1-1 .9H8.4a1 1 0 0 1-1-.9z"/><path d="M13 8l2-5h3"/><path d="M6.6 13h10.8"/>',
+    breakfast: '<path d="M12 3.5c4.3 0 8 3.2 8 8s-3.4 9-8 9-8-4.2-8-9 3.7-8 8-8z"/><circle cx="12" cy="12" r="3.2"/>',
+    dish: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/>',
+    book: '<path d="M3 5.5c2-1 5.5-1.2 9 .5 3.5-1.7 7-1.5 9-.5V19c-2-1-5.5-1.2-9 .5-3.5-1.7-7-1.5-9-.5z"/><path d="M12 6v13.5"/>',
+    bell: '<path d="M4.5 17.5a7.5 7.5 0 0 1 15 0"/><path d="M12 10V8"/><path d="M10.5 8h3"/><path d="M3 17.5h18"/><path d="M5 20.5h14"/>',
+    bill: '<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3.5"/>',
+    wifi: '<path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.6 9.6 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.4" r=".7" fill="currentColor"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    phone: '<path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r=".6" fill="currentColor"/>',
+    chili: '<path d="M15.5 6.5c-1.8 0-3 1.4-3.6 3.6-.9 3.5-3.4 7.3-8.4 9.4 6.4.9 12.6-2.6 13.7-8.5.4-2.3-.1-4.5-1.7-4.5z"/><path d="M15.5 6.5c0-1.6 1-2.8 2.5-3"/>',
+    leaf: '<path d="M5 19C5 10.5 10 5.5 20 4.5 19 14 14 19 5 19z"/><path d="M5 19l8.5-8.5"/>',
+    chef: '<path d="M7 14.5V20h10v-5.5"/><path d="M7 14.5a4 4 0 0 1-1.2-7.8A4.5 4.5 0 0 1 12 4a4.5 4.5 0 0 1 6.2 2.7A4 4 0 0 1 17 14.5z"/><path d="M7 17h10"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+    sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+    table: '<path d="M3 9h18"/><path d="M5.5 9v11M18.5 9v11"/><path d="M8 9V5.5h8V9"/>'
 };
+// Значок раздела меню по названию (своих разделов у каждого ресторана много: QƏLYAN, SETLƏR, Desert…). Не узнали — тарелка.
+const SEC_ICON_RULES = [
+    ['hookah', /q[əe]lyan|кальян|hookah|shisha|nargil/i],
+    ['dessert', /desert|десерт|dessert|şirni|sirni|торт|tort|cake|sweet/i],
+    ['coffee', /kofe|q[əe]hv[əe]|кофе|coffee|çay|чай|\btea\b/i],
+    ['pizza', /pizza|пицц/i],
+    ['soup', /şorba|shorba|sorba|суп|soup/i],
+    ['salad', /salat|салат|salad/i],
+    ['fish', /bal[ıi]q|рыб|fish|seafood|dəniz/i],
+    ['meat', /kabab|kebab|шашлык|кебаб|мяс|meat|grill|гриль|manqal|мангал|steak|стейк|(^|\s)ət/i],
+    ['beer', /piv[əe]|пив|beer/i],
+    ['wine', /şərab|sərab|şerab|вин|wine/i],
+    ['bar', /kokteyl|коктейл|cocktail|alkoqol|алкогол/i],
+    ['drinks', /içki|icki|напит|drink|s[əe]rinl|limonad|лимонад|juice|сок|şir[əe]|su\b/i],
+    ['breakfast', /s[əe]h[əe]r|завтрак|breakfast/i],
+    ['sets', /set|сет|combo|комбо|набор/i]
+];
+function secIcon(s) {
+    if (s === 'KUXNYA') return 'kitchen';
+    if (s === 'BAR') return 'bar';
+    const c = ((S && S.categories) || {})[s];
+    const txt = [s, c && c.name, secLabel(s)].filter(Boolean).join(' ');
+    const hit = SEC_ICON_RULES.find(r => r[1].test(txt));
+    return hit ? hit[0] : 'dish';
+}
+// звезда рейтинга: залитая золотом / пустая
+function starIcon(on) { return '<svg class="ic-svg star-ic' + (on ? ' on' : '') + '" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>'; }
+const BADGE_IC = { spicy: 'chili', veg: 'leaf', chef: 'chef' };
+function badgeHtml(b) { return `<span class="badge">${BADGE_IC[b] ? uiIcon(BADGE_IC[b]) : ''}${esc(t('badge_' + b))}</span>`; }
 function uiIcon(k) { return '<svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UI_ICONS[k] + '</svg>'; }
-document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = uiIcon(el.dataset.ic); });
+document.querySelectorAll('[data-ic]').forEach(el => { if (el.tagName.toLowerCase() === 'svg') el.outerHTML = uiIcon(el.dataset.ic); else el.innerHTML = uiIcon(el.dataset.ic); });
 const params = new URLSearchParams(location.search);
 const IS_PREVIEW = params.get('preview') === '1';
 let S = null;               // настройки (guest_settings.json)
@@ -726,21 +810,21 @@ function safeUrl(u) { u = String(u || ''); return /^(https?:|tel:|mailto:|photos
 Object.assign(I18N.ru, { spChoose: 'Выберите:', spNeed: 'Выберите вариант', gpsRetry: 'Попробовать снова', gpsClose: 'Закрыть', gpsChecking: 'Определяем место…',
     gpsDeniedTitle: 'Доступ к месту запрещён',
     gpsIos: 'iPhone: Настройки → Конфиденциальность → Службы геолокации — включить; там же «Сайты Safari» → «При использовании» и «Точная геопозиция». Потом в Safari нажмите «аА» слева от адреса → «Настройки веб-сайта» → Геопозиция → Разрешить.',
-    gpsAndroid: 'Android: нажмите на значок слева от адреса (🔒 или ⚙) → Разрешения → Местоположение → Разрешить. И включите геолокацию в верхней шторке телефона.',
+    gpsAndroid: 'Android: нажмите на значок слева от адреса (значок замка или настроек) → Разрешения → Местоположение → Разрешить. И включите геолокацию в верхней шторке телефона.',
     gpsInApp: 'Если меню открыто внутри Instagram, WhatsApp или Telegram — откройте его в Safari или Chrome.',
     gpsSlowTitle: 'Не удалось определить место', gpsSlowText: 'Проверьте, что геолокация на телефоне включена, и нажмите «Попробовать снова». У окна телефон находит место быстрее.',
     gpsPrecise: 'Телефон определяет место слишком неточно. Включите «Точная геопозиция»: iPhone — Настройки → Конфиденциальность → Службы геолокации → Сайты Safari.' });
 Object.assign(I18N.az, { spChoose: 'Seçin:', spNeed: 'Variant seçin', gpsRetry: 'Yenidən yoxla', gpsClose: 'Bağla', gpsChecking: 'Məkan müəyyən edilir…',
     gpsDeniedTitle: 'Məkana icazə verilməyib',
     gpsIos: 'iPhone: Ayarlar → Məxfilik → Məkan xidmətləri — aktiv edin; orada «Safari saytları» → «İstifadə zamanı» və «Dəqiq məkan». Sonra Safari-də ünvanın solunda «aA» → «Veb-sayt ayarları» → Məkan → İcazə ver.',
-    gpsAndroid: 'Android: ünvanın solundakı işarəyə (🔒 və ya ⚙) toxunun → İcazələr → Məkan → İcazə ver. Telefonun yuxarı panelində məkanı da açın.',
+    gpsAndroid: 'Android: ünvanın solundakı işarəyə (kilid və ya tənzimləmə işarəsi) toxunun → İcazələr → Məkan → İcazə ver. Telefonun yuxarı panelində məkanı da açın.',
     gpsInApp: 'Menyu Instagram, WhatsApp və ya Telegram içində açılıbsa — onu Safari və ya Chrome-da açın.',
     gpsSlowTitle: 'Məkanı müəyyən etmək olmadı', gpsSlowText: 'Telefonda məkanın açıq olduğunu yoxlayın və «Yenidən yoxla» düyməsinə basın. Pəncərə yanında telefon məkanı daha tez tapır.',
     gpsPrecise: 'Telefon məkanı çox qeyri-dəqiq təyin edir. «Dəqiq məkan»ı aktiv edin: iPhone — Ayarlar → Məxfilik → Məkan xidmətləri → Safari saytları.' });
 Object.assign(I18N.en, { spChoose: 'Choose:', spNeed: 'Choose an option', gpsRetry: 'Try again', gpsClose: 'Close', gpsChecking: 'Getting your location…',
     gpsDeniedTitle: 'Location access is blocked',
     gpsIos: 'iPhone: Settings → Privacy → Location Services — turn on; there, “Safari Websites” → “While Using” and “Precise Location”. Then in Safari tap “aA” left of the address → “Website Settings” → Location → Allow.',
-    gpsAndroid: 'Android: tap the icon left of the address (🔒 or ⚙) → Permissions → Location → Allow. Also turn on location in the phone’s top panel.',
+    gpsAndroid: 'Android: tap the icon left of the address (lock or settings icon) → Permissions → Location → Allow. Also turn on location in the phone’s top panel.',
     gpsInApp: 'If the menu is open inside Instagram, WhatsApp or Telegram, open it in Safari or Chrome.',
     gpsSlowTitle: 'Could not get your location', gpsSlowText: 'Check that location is on and tap “Try again”. Near a window the phone finds it faster.',
     gpsPrecise: 'Your phone reports the location too roughly. Turn on “Precise Location”: iPhone — Settings → Privacy → Location Services → Safari Websites.' });
@@ -756,7 +840,7 @@ function plural(n, k) {
     return n + ' ' + t(k + f);
 }
 const IS_V = () => !!S && S.template === 'vitrina';
-function toast(m, ms) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), ms || 2800); }
+function toast(m, ms, kind) { const el = $('toast'); el.innerHTML = (kind ? uiIcon(kind === 'err' ? 'alert' : 'check') : '') + '<span>' + esc(m) + '</span>'; el.classList.toggle('err', kind === 'err'); el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), ms || 2800); }
 
 // =====================================================================
 //  ПРИМЕНЕНИЕ ШАБЛОНА
@@ -809,7 +893,7 @@ function renderHome() {
     $('tb-logo').innerHTML = safeUrl(i.logo) ? `<img src="${esc(safeUrl(i.logo))}" alt="">` : esc((i.name || 'M').trim().charAt(0).toUpperCase());
     const rt = i.rating;
     $('r-rating').classList.toggle('hidden', !(rt && rt.count >= 5 && rt.avg >= 4));
-    if (rt) $('r-rating').innerHTML = `⭐ ${String(rt.avg.toFixed(1)).replace('.', lang === 'en' ? '.' : ',')} <small>(${esc(plural(rt.count, 'rev'))})</small>`;
+    if (rt) $('r-rating').innerHTML = `${starIcon(true)} ${String(rt.avg.toFixed(1)).replace('.', lang === 'en' ? '.' : ',')} <small>(${esc(plural(rt.count, 'rev'))})</small>`;
     const logo = $('logo');
     logo.innerHTML = safeUrl(i.logo) ? `<img src="${esc(safeUrl(i.logo))}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc((i.name || 'M').trim().charAt(0).toUpperCase());
     $('r-name').textContent = i.name || '';
@@ -820,7 +904,7 @@ function renderHome() {
     const pill = $('r-status');
     if (st === null) pill.classList.add('hidden');
     else { pill.classList.remove('hidden'); pill.classList.toggle('closed', !st); pill.querySelector('span').textContent = (st ? t('open') : t('closed')) + ' · ' + i.hours; }
-    $('table-chip').textContent = tableId ? '🪑 ' + t('table') + ' ' + tableId : t('viewOnly');
+    $('table-chip').innerHTML = tableId ? uiIcon('table') + esc(t('table') + ' ' + tableId) : esc(t('viewOnly'));
     const svc = Math.max(0, +i.servicePct || 0);
     const svcText = svc ? t('svcNote').replace('{p}', String(svc).replace('.', ',')) : '';
     ['svc-home', 'svc-menu'].forEach(id => { $(id).textContent = svcText; $(id).classList.toggle('hidden', !svc); });
@@ -832,29 +916,29 @@ function renderHome() {
     $('fab').classList.toggle('hidden', !canService || (!S.features.callWaiter && !S.features.bill));
 
     let acts = '';
-    if (i.wifiPassword) acts += `<button class="act" onclick="copyWifi()"><div class="ic">📶</div><div class="tx"><b>${esc(t('wifi'))}${i.wifiName ? ': ' + esc(i.wifiName) : ''}</b><small>${esc(i.wifiPassword)}</small></div><span class="chev">⧉</span></button>`;
-    if (safeUrl(i.mapsUrl)) acts += `<a class="act" href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener"><div class="ic">📍</div><div class="tx"><b>${esc(t('map'))}</b><small>${esc(i.address || '')}</small></div><span class="chev">›</span></a>`;
-    else if (i.address) acts += `<div class="act"><div class="ic">📍</div><div class="tx"><b>${esc(i.address)}</b></div></div>`;
-    if (i.phone) acts += `<a class="act" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}"><div class="ic">📞</div><div class="tx"><b>${esc(t('call'))}</b><small>${esc(i.phone)}</small></div><span class="chev">›</span></a>`;
-    if (S.features.reviews) acts += `<button class="act" onclick="openReview()"><div class="ic">⭐</div><div class="tx"><b>${esc(t('review'))}</b></div><span class="chev">›</span></button>`;
+    if (i.wifiPassword) acts += `<button class="act" onclick="copyWifi()"><div class="ic">${uiIcon("wifi")}</div><div class="tx"><b>${esc(t('wifi'))}${i.wifiName ? ': ' + esc(i.wifiName) : ''}</b><small>${esc(i.wifiPassword)}</small></div><span class="chev">⧉</span></button>`;
+    if (safeUrl(i.mapsUrl)) acts += `<a class="act" href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener"><div class="ic">${uiIcon("pin")}</div><div class="tx"><b>${esc(t('map'))}</b><small>${esc(i.address || '')}</small></div><span class="chev">›</span></a>`;
+    else if (i.address) acts += `<div class="act"><div class="ic">${uiIcon("pin")}</div><div class="tx"><b>${esc(i.address)}</b></div></div>`;
+    if (i.phone) acts += `<a class="act" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}"><div class="ic">${uiIcon("phone")}</div><div class="tx"><b>${esc(t('call'))}</b><small>${esc(i.phone)}</small></div><span class="chev">›</span></a>`;
+    if (S.features.reviews) acts += `<button class="act" onclick="openReview()"><div class="ic">${uiIcon("star")}</div><div class="tx"><b>${esc(t('review'))}</b></div><span class="chev">›</span></button>`;
     // «Витрина»: адрес, телефон, соцсети — одной карточкой «Связаться с нами»
     if (IS_V()) {
         acts = '';
-        if (i.wifiPassword) acts += `<button class="act" onclick="copyWifi()"><div class="ic">📶</div><div class="tx"><b>${esc(t('wifi'))}${i.wifiName ? ': ' + esc(i.wifiName) : ''}</b><small>${esc(i.wifiPassword)}</small></div><span class="chev">⧉</span></button>`;
-        if (S.features.reviews) acts += `<button class="act" onclick="openReview()"><div class="ic">⭐</div><div class="tx"><b>${esc(t('review'))}</b></div><span class="chev">›</span></button>`;
+        if (i.wifiPassword) acts += `<button class="act" onclick="copyWifi()"><div class="ic">${uiIcon("wifi")}</div><div class="tx"><b>${esc(t('wifi'))}${i.wifiName ? ': ' + esc(i.wifiName) : ''}</b><small>${esc(i.wifiPassword)}</small></div><span class="chev">⧉</span></button>`;
+        if (S.features.reviews) acts += `<button class="act" onclick="openReview()"><div class="ic">${uiIcon("star")}</div><div class="tx"><b>${esc(t('review'))}</b></div><span class="chev">›</span></button>`;
         const tel = i.phone ? 'tel:' + i.phone.replace(/[^\d+]/g, '') : '';
         let ic = '';
         if (safeUrl(i.facebook)) ic += `<a href="${esc(safeUrl(i.facebook))}" target="_blank" rel="noopener" aria-label="Facebook">${SOC_ICONS.facebook}</a>`;
         if (safeUrl(i.instagram)) ic += `<a href="${esc(safeUrl(i.instagram))}" target="_blank" rel="noopener" aria-label="Instagram">${SOC_ICONS.instagram}</a>`;
-        if (safeUrl(i.mapsUrl)) ic += `<a href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener" aria-label="${esc(t('map'))}">📍</a>`;
+        if (safeUrl(i.mapsUrl)) ic += `<a href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener" aria-label="${esc(t('map'))}">${uiIcon('pin')}</a>`;
         if (safeUrl(i.whatsapp)) ic += `<a href="${esc(safeUrl(i.whatsapp))}" target="_blank" rel="noopener" aria-label="WhatsApp">${SOC_ICONS.whatsapp}</a>`;
-        if (tel) ic += `<a href="${esc(tel)}" aria-label="${esc(t('call'))}">📞</a>`;
+        if (tel) ic += `<a href="${esc(tel)}" aria-label="${esc(t('call'))}">${uiIcon('phone')}</a>`;
         let rows = '';
         if (i.phone) rows += `<a class="v-row" href="${esc(tel)}"><span>${esc(t('phone'))}</span><span>${esc(i.phone)}</span></a>`;
         if (i.address) rows += safeUrl(i.mapsUrl) ? `<a class="v-row" href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener"><span>${esc(t('address'))}</span><span>${esc(i.address)}</span></a>`
             : `<div class="v-row"><span>${esc(t('address'))}</span><span>${esc(i.address)}</span></div>`;
         if (i.hours) rows += `<div class="v-row"><span>${esc(t('hours'))}</span><span>${esc(i.hours)}</span></div>`;
-        $('v-contacts').innerHTML = (ic || rows) ? `<h4>💬 ${esc(t('contactUs'))}</h4>` + (ic ? `<div class="v-soc">${ic}</div>` : '') + rows : '';
+        $('v-contacts').innerHTML = (ic || rows) ? `<h4>${esc(t('contactUs'))}</h4>` + (ic ? `<div class="v-soc">${ic}</div>` : '') + rows : '';
         $('v-contacts').classList.toggle('hidden', !(ic || rows));
     } else $('v-contacts').classList.add('hidden');
     $('info-acts').innerHTML = acts ? '<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">' + acts + '</div>' : '';
@@ -904,7 +988,7 @@ function dishView(it) {
         id: String(it.id), price: TOUR && typeof TOUR[it.id] === 'number' ? TOUR[it.id] : it.price, raw: it,
         name: tr(d.name, it.name),
         // сет (05.11): своего описания нет — состав сета (и его время)
-        desc: (S.features.descriptions ? tr(d.desc, '') : '') || (it.set && it.set.desc ? it.set.desc + (it.set.hours ? ' · 🕐 ' + it.set.hours.replace('-', '–') : '') : ''),
+        desc: (S.features.descriptions ? tr(d.desc, '') : '') || (it.set && it.set.desc ? it.set.desc + (it.set.hours ? ' · ' + it.set.hours.replace('-', '–') : '') : ''),
         // видео блюда (22.10): без своего фото карточка берёт кадр из ролика
         video: safeUrl(d.video), photo: safeUrl(d.photo) || (safeUrl(d.video) ? safeUrl(d.videoPoster) : ''), badge: d.badge || '',
         weight: !!it.weight,   // 13.11: цена за 1 кг (рыба по весу — вес уточнит официант)
@@ -944,9 +1028,8 @@ function secOf(d) { return d.main && d.main !== 'KUXNYA' ? d.main : 'KUXNYA'; }
 function secLabel(s) { return s === 'KUXNYA' ? t('kitchen') : s === 'BAR' ? t('bar') : tr(((S && S.categories) || {})[s] && S.categories[s].name, s); }
 function secRank(s) { return s === 'KUXNYA' ? 0 : s === 'BAR' ? 1 : 2; }
 function renderSeg(secs) {
-    const ico = { KUXNYA: '🍽️', BAR: '🍸' };
     $('seg').classList.toggle('many', secs.length > 3);
-    $('seg').innerHTML = secs.map(s => `<button type="button" data-sec="${esc(s)}" onclick="setSection(this.dataset.sec)">${ico[s] || '🧩'} <span>${esc(secLabel(s))}</span></button>`).join('');
+    $('seg').innerHTML = secs.map(s => `<button type="button" data-sec="${esc(s)}" onclick="setSection(this.dataset.sec)">${uiIcon(secIcon(s))}<span>${esc(secLabel(s))}</span></button>`).join('');
 }
 // «Интерьер и видео» (22.10): первая плитка и первая кнопка в строке категорий, CAT = GAL
 const GAL = -2;
@@ -957,7 +1040,7 @@ function galTile() {
     const cover = (g.find(x => x.type === 'photo') || {}).src || g[0].poster || '';
     const nv = g.filter(x => x.type === 'video').length, np = g.length - nv;
     const cnt = [nv ? nv + ' ' + t('videos').toLowerCase() : '', np ? np + ' ' + t('photos').toLowerCase() : ''].filter(Boolean).join(' · ');
-    return `<button class="tile gal-tile" type="button" onclick="openCat(${GAL})"${phVar(safeUrl(cover))}><b>🎬 ${esc(t('interior'))}</b><small>${esc(cnt)}</small></button>`;
+    return `<button class="tile gal-tile" type="button" onclick="openCat(${GAL})"${phVar(safeUrl(cover))}><b>${uiIcon('film')}${esc(t('interior'))}</b><small>${esc(cnt)}</small></button>`;
 }
 function galCards(type) {
     return galList().map((g, n) => ({ g, n })).filter(x => x.g.type === type).map(({ g, n }) => {
@@ -999,12 +1082,12 @@ function openDishVideo(id) {
 // ☰ в шапке «Витрины»: обслуживание, Wi-Fi, контакты, язык
 function openMore() {
     const i = S.info, b = [];
-    if (tableId && S.features.callWaiter) b.push(`<button class="act" onclick="askService('waiter')"><div class="ic">🛎️</div><div class="tx"><b>${esc(t('callWaiter'))}</b></div><span class="chev">›</span></button>`);
-    if (tableId && S.features.bill) b.push(`<button class="act" onclick="askService('bill')"><div class="ic">🧾</div><div class="tx"><b>${esc(t('askBill'))}</b></div><span class="chev">›</span></button>`);
-    if (i.wifiPassword) b.push(`<button class="act" onclick="copyWifi()"><div class="ic">📶</div><div class="tx"><b>${esc(t('wifi'))}${i.wifiName ? ': ' + esc(i.wifiName) : ''}</b><small>${esc(i.wifiPassword)}</small></div><span class="chev">⧉</span></button>`);
-    if (i.phone) b.push(`<a class="act" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}"><div class="ic">📞</div><div class="tx"><b>${esc(t('call'))}</b><small>${esc(i.phone)}</small></div><span class="chev">›</span></a>`);
-    if (safeUrl(i.mapsUrl)) b.push(`<a class="act" href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener"><div class="ic">📍</div><div class="tx"><b>${esc(t('map'))}</b><small>${esc(i.address || '')}</small></div><span class="chev">›</span></a>`);
-    if (S.features.reviews) b.push(`<button class="act" onclick="openReview()"><div class="ic">⭐</div><div class="tx"><b>${esc(t('review'))}</b></div><span class="chev">›</span></button>`);
+    if (tableId && S.features.callWaiter) b.push(`<button class="act" onclick="askService('waiter')"><div class="ic">${uiIcon("bell")}</div><div class="tx"><b>${esc(t('callWaiter'))}</b></div><span class="chev">›</span></button>`);
+    if (tableId && S.features.bill) b.push(`<button class="act" onclick="askService('bill')"><div class="ic">${uiIcon("bill")}</div><div class="tx"><b>${esc(t('askBill'))}</b></div><span class="chev">›</span></button>`);
+    if (i.wifiPassword) b.push(`<button class="act" onclick="copyWifi()"><div class="ic">${uiIcon("wifi")}</div><div class="tx"><b>${esc(t('wifi'))}${i.wifiName ? ': ' + esc(i.wifiName) : ''}</b><small>${esc(i.wifiPassword)}</small></div><span class="chev">⧉</span></button>`);
+    if (i.phone) b.push(`<a class="act" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}"><div class="ic">${uiIcon("phone")}</div><div class="tx"><b>${esc(t('call'))}</b><small>${esc(i.phone)}</small></div><span class="chev">›</span></a>`);
+    if (safeUrl(i.mapsUrl)) b.push(`<a class="act" href="${esc(safeUrl(i.mapsUrl))}" target="_blank" rel="noopener"><div class="ic">${uiIcon("pin")}</div><div class="tx"><b>${esc(t('map'))}</b><small>${esc(i.address || '')}</small></div><span class="chev">›</span></a>`);
+    if (S.features.reviews) b.push(`<button class="act" onclick="openReview()"><div class="ic">${uiIcon("star")}</div><div class="tx"><b>${esc(t('review'))}</b></div><span class="chev">›</span></button>`);
     const langs = S.languages.enabled;
     if (langs.length > 1) b.push(`<div class="field-label" style="font-size:13px;color:var(--muted);margin-top:6px">${esc(t('language'))}</div><div class="lang-pick">` +
         langs.map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}'); openMore()">${{ ru: 'Русский', az: 'Azərbaycan', en: 'English' }[l]}</button>`).join('') + '</div>');
@@ -1036,7 +1119,7 @@ function renderMenuView() {
         $('tiles').classList.remove('hidden'); $('cats').classList.add('hidden'); $('sections').innerHTML = '';
         return;
     }
-    $('cats').innerHTML = (gal.length ? `<button class="cat gal-cat ${CAT === GAL ? 'on' : ''}" onclick="pickCat(${GAL})"${v ? phVar(safeUrl((gal.find(x => x.type === 'photo') || {}).src || gal[0].poster)) : ''}>🎬 ${esc(t('interior'))}</button>` : '') +
+    $('cats').innerHTML = (gal.length ? `<button class="cat gal-cat ${CAT === GAL ? 'on' : ''}" onclick="pickCat(${GAL})"${v ? phVar(safeUrl((gal.find(x => x.type === 'photo') || {}).src || gal[0].poster)) : ''}>${uiIcon('film')}${esc(t('interior'))}</button>` : '') +
         list.map(x => { const i = CATS.indexOf(x); return `<button class="cat ${i === CAT ? 'on' : ''}" data-i="${i}" onclick="pickCat(${i})"${v ? phVar(x.photo) : ''}>${esc(x.title)}</button>`; }).join('');
     $('cats').classList.remove('hidden'); $('tiles').classList.add('hidden');
     if (CAT === GAL) renderGallery();
@@ -1059,8 +1142,8 @@ function cardHtml(d) {
     const q = cart[d.id] ? cart[d.id].qty : 0;
     // Без фото карточка просто текстовая — пустые заглушки выглядят непрофессионально
     const img = d.photo ? `<img class="ph" src="${esc(d.photo)}" loading="lazy" alt="">` : '';
-    const badge = (d.badge ? `<span class="badge">${esc(t('badge_' + d.badge))}</span>` : '') +
-        (d.video ? `<span class="badge vbadge">▶ ${esc(t('dishVideo'))}</span>` : '');
+    const badge = (d.badge ? badgeHtml(d.badge) : '') +
+        (d.video ? `<span class="badge vbadge">${uiIcon('play')}${esc(t('dishVideo'))}</span>` : '');
     const left = (!d.stop && d.left != null && d.left <= 5) ? ` · ${esc(t('left'))}: ${d.left}` : '';
     const control = d.stop ? `<span class="stopped-label">${esc(t('stop'))}</span>` : (tableId && S.features.ordering ? qtyHtml(d.id, q) : '');
     const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${d.desc ? `<div class="desc">${esc(d.desc)}</div>` : ''}
@@ -1141,7 +1224,7 @@ let spAsk = null;
 function openSetPick(id) {
     const d = findItem(id), ch = setChoices(d);
     spAsk = { id, pick: {} };
-    $('sp-title').textContent = '🧩 ' + d.name;
+    $('sp-title').innerHTML = uiIcon('sets') + esc(d.name);
     $('sp-body').innerHTML = ch.map(p => `<div><div class="muted" style="font-size:13px;margin-bottom:6px">${esc(t('spChoose'))}</div><div class="lang-pick" style="flex-wrap:wrap">` +
         p.or.map((o, j) => `<button type="button" data-k="${p.k}" data-j="${j}" onclick="spPick(${p.k},${j})">${esc(o.name)}</button>`).join('') + '</div></div>').join('');
     spRefresh();
@@ -1163,7 +1246,7 @@ function spOk() {
     const cm = String(cart[a.id].comment || '').trim();
     cart[a.id].comment = (cm ? cm + '; ' : '') + pick;
     saveCart(); if ($('cart-sheet').classList.contains('show')) renderCart();
-    toast('✓ ' + d.name + ': ' + pick);
+    toast(d.name + ': ' + pick, 0, 'ok');
 }
 // убрали порцию — убрать и её выбор (последний)
 function spDrop(id) {
@@ -1232,10 +1315,10 @@ function openProduct(id) {
     curProduct = id; gstat({ t: 'dish', name: (d.raw && d.raw.name) || d.name });
     // ролик блюда крутится без звука; нажатие — на весь экран со звуком (как «Интерьер и видео»)
     const media = d.video
-        ? `<div class="prod-vid" onclick="openDishVideo('${d.id}')"><video class="prod-ph" src="${esc(d.video)}" ${d.photo ? `poster="${esc(d.photo)}"` : ''} muted loop playsinline autoplay preload="auto"></video><span class="gplay">🔊 ${esc(t('tapSound'))}</span></div>`
+        ? `<div class="prod-vid" onclick="openDishVideo('${d.id}')"><video class="prod-ph" src="${esc(d.video)}" ${d.photo ? `poster="${esc(d.photo)}"` : ''} muted loop playsinline autoplay preload="auto"></video><span class="gplay">${uiIcon('sound')}${esc(t('tapSound'))}</span></div>`
         : (d.photo ? `<img class="prod-ph" src="${esc(d.photo)}" alt="">` : '');
     $('product-body').innerHTML = media +
-        (d.badge ?`<span class="badge">${esc(t('badge_' + d.badge))}</span>` : '') +
+        (d.badge ? badgeHtml(d.badge) : '') +
         `<h2 style="margin-bottom:6px">${esc(d.name)}</h2>` + (d.desc ? `<p class="muted">${esc(d.desc)}</p>` : '') +
         `<div class="sheet-foot" id="prod-foot"></div>`;
     renderProductFoot();
@@ -1365,7 +1448,7 @@ async function postCall(body) {
     const r = await fetch(API + '/api/call-waiter', { method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' }, body: JSON.stringify(body) });
     let data = {}; try { data = await r.json(); } catch (e) {}
     if (!r.ok) {
-        if (data.error === 'WIFI_REQUIRED') throw new Error('📡 ' + data.message);
+        if (data.error === 'WIFI_REQUIRED') throw new Error(data.message);
         if (r.status === 429) throw new Error(t('tooMany'));
         throw new Error(data.message || data.error || t('netErr'));
     }
@@ -1373,7 +1456,7 @@ async function postCall(body) {
     if (data.moved && data.moved.tableId) {
         tableId = String(data.moved.tableId); hall = data.moved.hall || hall;
         try { sessionStorage.setItem('qr_table', tableId); sessionStorage.setItem('qr_hall', hall); } catch (e) {}
-        $('table-chip').textContent = '🪑 ' + t('table') + ' ' + tableId;
+        $('table-chip').innerHTML = uiIcon('table') + esc(t('table') + ' ' + tableId);
         setTimeout(() => toast(t('movedTo') + ' ' + (data.moved.tableName || tableId)), 2600);
     }
     return data;
@@ -1389,13 +1472,13 @@ function askService(type) {
 async function sendService(type) {
     closeSheets();
     if (cooldown) return toast(t('wait'));
-    if (IS_PREVIEW) return toast(t('sent'));
+    if (IS_PREVIEW) return toast(t('sent'), 0, 'ok');
     try { await checkGps(() => sendService(type)); } catch (e) { return; }
     cooldown = true; setTimeout(() => cooldown = false, 5000);
     const callId = newCallId();
     try {
         await postCall({ hall, tableId, tableName: tableId, type, callId });
-        trackCall(callId, type); toast(t('sent'));
+        trackCall(callId, type); toast(t('sent'), 0, 'ok');
     } catch (e) { toast(e.message, 4000); cooldown = false; }
 }
 async function sendOrder() {
@@ -1432,9 +1515,9 @@ async function checkTracked() {
         const st = await r.json(), done = [];
         list.forEach(c => {
             const s = st[c.id];
-            if (s === 'accepted') { toast(c.type === 'order' ? t('accepted') : c.type === 'bill' ? t('acceptedBill') : t('acceptedWaiter'), 4000); done.push(c.id);
+            if (s === 'accepted') { toast(c.type === 'order' ? t('accepted') : c.type === 'bill' ? t('acceptedBill') : t('acceptedWaiter'), 4000, 'ok'); done.push(c.id);
                 if (c.type === 'bill' && S.features.reviews) setTimeout(openReview, 5000); }
-            else if (s === 'rejected') { alert(t('rejected')); done.push(c.id); }
+            else if (s === 'rejected') { toast(t('rejected'), 8000, 'err'); done.push(c.id); }
             else if (s === 'expired' || (!s && Date.now() - c.at > 60000)) done.push(c.id);
         });
         if (done.length) setTracked(list.filter(c => !done.includes(c.id)));
@@ -1450,16 +1533,16 @@ function openReview() {
     stars = 0; renderStars(); $('review-text').value = ''; $('review-contact').value = '';
     openSheet('review-sheet');
 }
-function renderStars() { $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= stars ? 'on' : ''}" onclick="stars=${n};renderStars()">⭐</button>`).join(''); }
+function renderStars() { $('stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="${n <= stars ? 'on' : ''}" onclick="stars=${n};renderStars()" aria-label="${n}">${starIcon(n <= stars)}</button>`).join(''); }
 async function sendReview() {
     if (!stars) return toast(t('chooseStars'));
-    if (IS_PREVIEW) { closeSheets(); return toast(t('thanks')); }
+    if (IS_PREVIEW) { closeSheets(); return toast(t('thanks'), 0, 'ok'); }
     try {
         const r = await fetch(API + '/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' },
             body: JSON.stringify({ stars, text: $('review-text').value, contact: $('review-contact').value, tableId, hall, lang }) });
         if (!r.ok) throw new Error();
         try { localStorage.setItem('qr_reviewed', String(Date.now())); } catch (e) {}
-        closeSheets(); toast(t('thanks'), 3500);
+        closeSheets(); toast(t('thanks'), 3500, 'ok');
     } catch (e) { toast(t('netErr')); }
 }
 
