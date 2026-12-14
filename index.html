@@ -114,6 +114,8 @@ img { display: block; }
 .items.photo .card .name { font-size: 18px; }
 @media (min-width: 640px) { .items.grid { grid-template-columns: repeat(3, 1fr); } .items.photo { display: grid; grid-template-columns: 1fr 1fr; } }
 
+.card .info { min-width: 0; }
+.card .name, .card .desc, #product-body h2, #product-body p, .cart-row .nm { overflow-wrap: anywhere; }   /* 04.12: слово без пробелов раздвигало страницу */
 .card .name { font-family: var(--font-head); font-weight: 700; font-size: 16px; line-height: 1.25; }
 .card .desc { color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .card .bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
@@ -122,6 +124,17 @@ img { display: block; }
 .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); margin-bottom: 6px; align-self: flex-start; }
 .stopped { opacity: .45; filter: grayscale(.6); }
 .stopped-label { font-size: 12px; font-weight: 700; color: #ef4444; }
+/* 13.12: сет вне своего времени — виден, но заказать нельзя; время — на карточке */
+.set-lock { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #ef4444; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card.shut .name, .card.shut .price { opacity: .6; }
+.set-lock .ic-svg, .set-time .ic-svg { width: 14px; height: 14px; }
+.set-time { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mix-row { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 4px 4px 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 14px; }
+.mix-row.on { border-color: var(--accent); }
+.mix-row .mx-nm { flex: 1; min-width: 0; font-weight: 700; }
+.mix-row button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); background: transparent; color: inherit; font-size: 22px; font-weight: 800; line-height: 1; }
+.mix-row button:disabled { opacity: .35; }
+.mix-row b { min-width: 22px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; }
 .qty { display: flex; align-items: center; gap: 2px; background: var(--bg); border-radius: 999px; padding: 3px; border: 1px solid var(--border); }
 .qty button { width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--surface); font-size: 18px; font-weight: 700; cursor: pointer; }
 .qty button.plus { background: var(--accent); color: var(--accent-text); }
@@ -178,6 +191,7 @@ textarea.comment { min-height: 90px; resize: vertical; }
 .toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -150%); z-index: 200; background: var(--text); color: var(--bg);
     padding: 13px 18px; border-radius: 14px; font-size: 14px; font-weight: 700; transition: transform .3s; width: max-content; max-width: min(92vw, 420px); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .toast.show { transform: translate(-50%, 0); }
+.toast:not(.show) { visibility: hidden; transition: transform .3s, visibility 0s .3s; }   /* 04.12: пустая подсказка торчала сверху полоской */
 .loader { padding: 60px 20px; text-align: center; color: var(--muted); }
 .skel { background: linear-gradient(90deg, var(--surface) 25%, color-mix(in srgb, var(--surface) 60%, var(--bg)) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: var(--radius); height: 110px; margin: 10px 14px; }
 @keyframes sk { to { background-position: -200% 0; } }
@@ -749,7 +763,9 @@ const UI_ICONS = {
     chef: '<path d="M7 14.5V20h10v-5.5"/><path d="M7 14.5a4 4 0 0 1-1.2-7.8A4.5 4.5 0 0 1 12 4a4.5 4.5 0 0 1 6.2 2.7A4 4 0 0 1 17 14.5z"/><path d="M7 17h10"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
     sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/>',
-    table: '<path d="M3 9h18"/><path d="M5.5 9v11M18.5 9v11"/><path d="M8 9V5.5h8V9"/>'
+    table: '<path d="M3 9h18"/><path d="M5.5 9v11M18.5 9v11"/><path d="M8 9V5.5h8V9"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
 };
 // Значок раздела меню по названию (своих разделов у каждого ресторана много: QƏLYAN, SETLƏR, Desert…). Не узнали — тарелка.
 const SEC_ICON_RULES = [
@@ -807,21 +823,21 @@ const $ = id => document.getElementById(id);
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function safeUrl(u) { u = String(u || ''); return /^(https?:|tel:|mailto:|photos\/)/i.test(u) ? u : ''; }
 // геолокация (05.11, Beş Mertebe: «включили — всё равно не заказать»): подсказки, где включить, и «Попробовать снова»
-Object.assign(I18N.ru, { spChoose: 'Выберите:', spNeed: 'Выберите вариант', gpsRetry: 'Попробовать снова', gpsClose: 'Закрыть', gpsChecking: 'Определяем место…',
+Object.assign(I18N.ru, { setOnly: 'Этот сет — только {0}', spChooseN: 'Выберите {0}:', spLeft: 'осталось', spChoose: 'Выберите:', spNeed: 'Выберите вариант', gpsRetry: 'Попробовать снова', gpsClose: 'Закрыть', gpsChecking: 'Определяем место…',
     gpsDeniedTitle: 'Доступ к месту запрещён',
     gpsIos: 'iPhone: Настройки → Конфиденциальность → Службы геолокации — включить; там же «Сайты Safari» → «При использовании» и «Точная геопозиция». Потом в Safari нажмите «аА» слева от адреса → «Настройки веб-сайта» → Геопозиция → Разрешить.',
     gpsAndroid: 'Android: нажмите на значок слева от адреса (значок замка или настроек) → Разрешения → Местоположение → Разрешить. И включите геолокацию в верхней шторке телефона.',
     gpsInApp: 'Если меню открыто внутри Instagram, WhatsApp или Telegram — откройте его в Safari или Chrome.',
     gpsSlowTitle: 'Не удалось определить место', gpsSlowText: 'Проверьте, что геолокация на телефоне включена, и нажмите «Попробовать снова». У окна телефон находит место быстрее.',
     gpsPrecise: 'Телефон определяет место слишком неточно. Включите «Точная геопозиция»: iPhone — Настройки → Конфиденциальность → Службы геолокации → Сайты Safari.' });
-Object.assign(I18N.az, { spChoose: 'Seçin:', spNeed: 'Variant seçin', gpsRetry: 'Yenidən yoxla', gpsClose: 'Bağla', gpsChecking: 'Məkan müəyyən edilir…',
+Object.assign(I18N.az, { setOnly: 'Bu set yalnız {0} arası', spChooseN: '{0} ədəd seçin:', spLeft: 'qalıb', spChoose: 'Seçin:', spNeed: 'Variant seçin', gpsRetry: 'Yenidən yoxla', gpsClose: 'Bağla', gpsChecking: 'Məkan müəyyən edilir…',
     gpsDeniedTitle: 'Məkana icazə verilməyib',
     gpsIos: 'iPhone: Ayarlar → Məxfilik → Məkan xidmətləri — aktiv edin; orada «Safari saytları» → «İstifadə zamanı» və «Dəqiq məkan». Sonra Safari-də ünvanın solunda «aA» → «Veb-sayt ayarları» → Məkan → İcazə ver.',
     gpsAndroid: 'Android: ünvanın solundakı işarəyə (kilid və ya tənzimləmə işarəsi) toxunun → İcazələr → Məkan → İcazə ver. Telefonun yuxarı panelində məkanı da açın.',
     gpsInApp: 'Menyu Instagram, WhatsApp və ya Telegram içində açılıbsa — onu Safari və ya Chrome-da açın.',
     gpsSlowTitle: 'Məkanı müəyyən etmək olmadı', gpsSlowText: 'Telefonda məkanın açıq olduğunu yoxlayın və «Yenidən yoxla» düyməsinə basın. Pəncərə yanında telefon məkanı daha tez tapır.',
     gpsPrecise: 'Telefon məkanı çox qeyri-dəqiq təyin edir. «Dəqiq məkan»ı aktiv edin: iPhone — Ayarlar → Məxfilik → Məkan xidmətləri → Safari saytları.' });
-Object.assign(I18N.en, { spChoose: 'Choose:', spNeed: 'Choose an option', gpsRetry: 'Try again', gpsClose: 'Close', gpsChecking: 'Getting your location…',
+Object.assign(I18N.en, { setOnly: 'This set is only {0}', spChooseN: 'Choose {0}:', spLeft: 'left', spChoose: 'Choose:', spNeed: 'Choose an option', gpsRetry: 'Try again', gpsClose: 'Close', gpsChecking: 'Getting your location…',
     gpsDeniedTitle: 'Location access is blocked',
     gpsIos: 'iPhone: Settings → Privacy → Location Services — turn on; there, “Safari Websites” → “While Using” and “Precise Location”. Then in Safari tap “aA” left of the address → “Website Settings” → Location → Allow.',
     gpsAndroid: 'Android: tap the icon left of the address (lock or settings icon) → Permissions → Location → Allow. Also turn on location in the phone’s top panel.',
@@ -904,7 +920,7 @@ function renderHome() {
     const pill = $('r-status');
     if (st === null) pill.classList.add('hidden');
     else { pill.classList.remove('hidden'); pill.classList.toggle('closed', !st); pill.querySelector('span').textContent = (st ? t('open') : t('closed')) + ' · ' + i.hours; }
-    $('table-chip').innerHTML = tableId ? uiIcon('table') + esc(t('table') + ' ' + tableId) : esc(t('viewOnly'));
+    $('table-chip').innerHTML = tableId ? uiIcon('table') + esc(tableText()) : esc(t('viewOnly'));
     const svc = Math.max(0, +i.servicePct || 0);
     const svcText = svc ? t('svcNote').replace('{p}', String(svc).replace('.', ',')) : '';
     ['svc-home', 'svc-menu'].forEach(id => { $(id).textContent = svcText; $(id).classList.toggle('hidden', !svc); });
@@ -992,9 +1008,21 @@ function dishView(it) {
         // видео блюда (22.10): без своего фото карточка берёт кадр из ролика
         video: safeUrl(d.video), photo: safeUrl(d.photo) || (safeUrl(d.video) ? safeUrl(d.videoPoster) : ''), badge: d.badge || '',
         weight: !!it.weight,   // 13.11: цена за 1 кг (рыба по весу — вес уточнит официант)
-        stop: !!it.stop, left: it.left, cat: it.category || '—', main: it.main_category || ''
+        stop: !!it.stop, left: it.left, cat: it.category || '—', main: it.main_category || '',
+        hours: it.set && it.set.hours || ''   // 13.12: время сета («13:00-17:00»)
     };
 }
+// 13.12: сет вне своего времени — карточка видна, но добавить нельзя (сервер тоже не примет)
+function setInHours(h, now) {
+    const m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(String(h || ''));
+    if (!m) return true;
+    now = now || new Date();
+    const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4], x = now.getHours() * 60 + now.getMinutes();
+    return a <= b ? x >= a && x < b : x >= a || x < b;
+}
+const shut = d => !!d && !!d.hours && !setInHours(d.hours);
+const setLockHtml = d => `<span class="set-lock">${uiIcon('lock')}${esc(d.hours.replace('-', '–'))}</span>`;
+const setOnlyText = d => t('setOnly').replace('{0}', d.hours.replace('-', '–'));
 const perKg = () => ' / ' + ({ az: 'kq', ru: 'кг' }[lang] || 'kg');
 function buildMenu() {
     if (!S || !MENU.length) return;
@@ -1148,11 +1176,11 @@ function cardHtml(d) {
     const badge = (d.badge ? badgeHtml(d.badge) : '') +
         (d.video ? `<span class="badge vbadge">${uiIcon('play')}${esc(t('dishVideo'))}</span>` : '');
     const left = (!d.stop && d.left != null && d.left <= 5) ? ` · ${esc(t('left'))}: ${d.left}` : '';
-    const control = d.stop ? `<span class="stopped-label">${esc(t('stop'))}</span>` : (tableId && S.features.ordering ? qtyHtml(d.id, q) : '');
-    const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${d.desc ? `<div class="desc">${esc(d.desc)}</div>` : ''}
+    const control = d.stop ? `<span class="stopped-label">${esc(t('stop'))}</span>` : shut(d) && !q ? setLockHtml(d) : (tableId && S.features.ordering ? qtyHtml(d.id, q) : '');
+    const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${d.desc ? `<div class="desc">${esc(d.desc)}</div>` : ''}${d.hours && !shut(d) ? `<div class="set-time">${uiIcon('clock')}${esc(d.hours.replace('-', '–'))}</div>` : ''}
         <div class="bottom"><span class="price">${money(d.price)}${d.weight ? perKg() : ''}<small style="color:var(--muted);font-weight:600;font-size:12px">${left}</small></span><span id="q-${d.id}" onclick="event.stopPropagation()">${control}</span></div></div>`;
     const inner = window.LAYOUT === 'list' ? info + img : img + info;
-    return `<div class="card ${d.stop ? 'stopped' : ''}" onclick="openProduct('${d.id}')">${inner}</div>`;
+    return `<div class="card ${d.stop ? 'stopped' : ''} ${shut(d) ? 'shut' : ''}" onclick="openProduct('${d.id}')">${inner}</div>`;
 }
 // Варианты (03.11): блюда категории с именами «Основа · вариант» («Chivas Regal 12 · 0.7») — одна карточка, выбор внутри.
 // Каждый вариант — своё блюдо со своей ценой; в корзине и в заказе — полное имя.
@@ -1222,28 +1250,55 @@ function saveCart() { try { localStorage.setItem('qr_cart', JSON.stringify(cart)
 function findItem(id) { return ITEMS.find(d => d.id === String(id)); }
 // ----- Сет с выбором: «Plitka / Türk paxlavası», «Cola / Fanta» — гость выбирает при добавлении -----
 // выбор пишется в комментарий строки, по порции через «; » (как на кассе) — по нему мотор печатает марки
-function setChoices(d) { const st = d && d.raw && d.raw.set; return st && Array.isArray(st.parts) ? st.parts.map((p, k) => ({ k, or: p.or || [] })).filter(p => p.or.length > 1) : []; }
+// 13.12: напитки можно смешивать («1 Cola + 1 Fanta») — у варианта «− N +»; варианты со своим количеством — один на всю часть
+function setChoices(d) { const st = d && d.raw && d.raw.set; return st && Array.isArray(st.parts) ? st.parts.map((p, k) => ({ k, qty: +p.qty || 1, or: p.or || [], mix: (p.or || []).length > 1 && !(p.or || []).some(o => o.qty) && (+p.qty || 1) > 1 })).filter(p => p.or.length > 1) : []; }
 let spAsk = null;
 function openSetPick(id) {
     const d = findItem(id), ch = setChoices(d);
-    spAsk = { id, pick: {} };
+    spAsk = { id, pick: {}, mix: {} };
+    ch.forEach(p => { if (p.mix) spAsk.mix[p.k] = p.or.map(() => 0); });
     $('sp-title').innerHTML = uiIcon('sets') + esc(d.name);
-    $('sp-body').innerHTML = ch.map(p => `<div><div class="muted" style="font-size:13px;margin-bottom:6px">${esc(t('spChoose'))}</div><div class="lang-pick" style="flex-wrap:wrap">` +
-        p.or.map((o, j) => `<button type="button" data-k="${p.k}" data-j="${j}" onclick="spPick(${p.k},${j})">${esc(o.name)}</button>`).join('') + '</div></div>').join('');
+    $('sp-body').innerHTML = (d.hours ? `<div class="muted" style="font-size:13px">⏰ ${esc(d.hours.replace('-', '–'))}</div>` : '') + ch.map(p => p.mix
+        ? `<div><div class="muted" style="font-size:13px;margin-bottom:6px" id="sp-lb-${p.k}"></div><div style="display:flex;flex-direction:column;gap:8px">` +
+            p.or.map((o, j) => `<div class="mix-row" id="sp-o-${p.k}-${j}"><span class="mx-nm" onclick="spMix(${p.k},${j},1)">${esc(o.name)}</span><button type="button" onclick="spMix(${p.k},${j},-1)" aria-label="−">−</button><b id="sp-n-${p.k}-${j}">0</b><button type="button" onclick="spMix(${p.k},${j},1)" aria-label="+">+</button></div>`).join('') + '</div></div>'
+        : `<div><div class="muted" style="font-size:13px;margin-bottom:6px">${esc(t('spChoose'))}</div><div class="lang-pick" style="flex-wrap:wrap">` +
+            p.or.map((o, j) => `<button type="button" data-k="${p.k}" data-j="${j}" onclick="spPick(${p.k},${j})">${esc(o.name)}</button>`).join('') + '</div></div>').join('');
     spRefresh();
     openSheet('setpick-sheet');
 }
 function spPick(k, j) { if (!spAsk) return; spAsk.pick[k] = j; spRefresh(); }
+function spMix(k, j, d) {
+    const a = spAsk; if (!a || !a.mix[k]) return;
+    const p = setChoices(findItem(a.id)).find(x => x.k === k), c = a.mix[k], sum = c.reduce((x, y) => x + y, 0);
+    if (d > 0 && sum >= p.qty) return;
+    c[j] = Math.max(0, c[j] + d);
+    spRefresh();
+}
 function spRefresh() {
     const ch = spAsk ? setChoices(findItem(spAsk.id)) : [];
-    document.querySelectorAll('#sp-body button').forEach(b => b.classList.toggle('on', spAsk && spAsk.pick[b.dataset.k] === +b.dataset.j));
-    $('sp-ok').disabled = !spAsk || ch.some(p => spAsk.pick[p.k] == null);
+    document.querySelectorAll('#sp-body .lang-pick button').forEach(b => b.classList.toggle('on', spAsk && spAsk.pick[b.dataset.k] === +b.dataset.j));
+    let ready = !!spAsk;
+    ch.forEach(p => {
+        if (!p.mix) { if (!spAsk || spAsk.pick[p.k] == null) ready = false; return; }
+        const c = spAsk.mix[p.k], sum = c.reduce((x, y) => x + y, 0);
+        if (sum !== p.qty) ready = false;
+        const lb = $('sp-lb-' + p.k);
+        if (lb) lb.innerHTML = esc(t('spChooseN').replace('{0}', p.qty)) + (sum < p.qty ? ` <b style="color:#f59e0b">· ${esc(t('spLeft'))} ${p.qty - sum}</b>` : ' <b style="color:#22c55e">✓</b>');
+        c.forEach((v, j) => { const row = $('sp-o-' + p.k + '-' + j); if (!row) return; row.classList.toggle('on', v > 0); $('sp-n-' + p.k + '-' + j).textContent = v;
+            const bs = row.querySelectorAll('button'); bs[0].disabled = !v; bs[1].disabled = sum >= p.qty; });
+    });
+    $('sp-ok').disabled = !ready;
 }
 function spOk() {
     const a = spAsk; if (!a) return;
     const d = findItem(a.id), ch = setChoices(d);
-    if (ch.some(p => a.pick[p.k] == null)) return toast(t('spNeed'));
-    const pick = ch.map(p => p.or[a.pick[p.k]].name).join(', ');
+    if (ch.some(p => p.mix ? a.mix[p.k].reduce((x, y) => x + y, 0) !== p.qty : a.pick[p.k] == null)) return toast(t('spNeed'));
+    // одна порция сета: «Cola» или смешанный «Coca cola ×1, Fanta ×1» (как на кассе)
+    const pick = ch.map(p => {
+        if (!p.mix) return p.or[a.pick[p.k]].name;
+        const on = a.mix[p.k].map((v, j) => [j, v]).filter(x => x[1] > 0);
+        return on.length === 1 ? p.or[on[0][0]].name : on.map(([j, v]) => p.or[j].name + ' ×' + v).join(', ');
+    }).join(', ');
     spAsk = null; closeSheets();
     if (!chg(a.id, 1, null, true)) return;
     const cm = String(cart[a.id].comment || '').trim();
@@ -1264,6 +1319,7 @@ function chg(id, delta, ev, picked) {
     if (ev) ev.stopPropagation();
     if (!tableId) { toast(t('viewOnly')); return false; }
     const d = findItem(id); if (!d || d.stop) return false;
+    if (delta > 0 && shut(d)) { toast(setOnlyText(d), 4000); return false; }
     if (delta > 0 && !picked && setChoices(d).length) { openSetPick(id); return false; }
     const cur = cart[id] ? cart[id].qty : 0;
     let n = cur + delta;
@@ -1333,6 +1389,7 @@ function renderProductFoot() {
     const q = cart[d.id] ? cart[d.id].qty : 0;
     let html;
     if (d.stop) html = `<div class="price" style="flex:1">${money(d.price)}</div><span class="stopped-label">${esc(t('stop'))}</span>`;
+    else if (shut(d) && !q) html = `<div class="price" style="flex:1">${money(d.price)}</div><span class="set-lock">${uiIcon('lock')}${esc(setOnlyText(d))}</span>`;
     else if (!tableId || !S.features.ordering) html = `<div class="price" style="flex:1">${money(d.price)}</div>` + (!tableId ? `<span class="muted" style="font-size:13px">${esc(t('viewOnly'))}</span>` : '');
     else if (q === 0) html = `<button class="btn" onclick="chg('${d.id}',1,event)">${esc(t('add'))} · ${money(d.price)}</button>`;
     else html = `<div class="price" style="flex:1;font-size:20px">${money(d.price * q)}</div>${qtyHtml(d.id, q)}`;
@@ -1448,10 +1505,14 @@ function guestDevice() {
 }
 async function postCall(body) {
     body = Object.assign({ device: guestDevice() }, body);
-    const r = await fetch(API + '/api/call-waiter', { method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' }, body: JSON.stringify(body) });
+    let r;
+    try { r = await fetch(API + '/api/call-waiter', { method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' }, body: JSON.stringify(body) }); }
+    catch (e) { throw new Error(t('netErr')); }   // иначе гость видел английское «Failed to fetch»
     let data = {}; try { data = await r.json(); } catch (e) {}
     if (!r.ok) {
         if (data.error === 'WIFI_REQUIRED') throw new Error(data.message);
+        // 13.12: сет вне своего времени (меню было открыто до 17:00) — время сета, а не «ошибка»
+        if (data.error === 'SET_CLOSED') { try { buildMenu(); } catch (e) {} throw new Error(t('setOnly').replace('{0}', ((data.sets || [])[0] || {}).hours ? data.sets[0].hours.replace('-', '–') : '')); }
         if (r.status === 429) throw new Error(t('tooMany'));
         throw new Error(data.message || data.error || t('netErr'));
     }
@@ -1459,7 +1520,7 @@ async function postCall(body) {
     if (data.moved && data.moved.tableId) {
         tableId = String(data.moved.tableId); hall = data.moved.hall || hall;
         try { sessionStorage.setItem('qr_table', tableId); sessionStorage.setItem('qr_hall', hall); } catch (e) {}
-        $('table-chip').innerHTML = uiIcon('table') + esc(t('table') + ' ' + tableId);
+        setTableName(''); checkTourist(false);
         setTimeout(() => toast(t('movedTo') + ' ' + (data.moved.tableName || tableId)), 2600);
     }
     return data;
@@ -1467,7 +1528,7 @@ async function postCall(body) {
 function askService(type) {
     if (!tableId) return toast(t('viewOnly'));
     $('confirm-title').textContent = type === 'bill' ? t('confirmBill') : t('confirmWaiter');
-    $('confirm-text').textContent = t('table') + ' ' + tableId;
+    $('confirm-text').textContent = tableText();
     $('confirm-btn').textContent = t('yes');
     $('confirm-btn').onclick = () => sendService(type);
     openSheet('confirm-sheet');
@@ -1484,22 +1545,50 @@ async function sendService(type) {
         trackCall(callId, type); toast(t('sent'), 0, 'ok');
     } catch (e) { toast(e.message, 4000); cooldown = false; }
 }
+// 04.12: ответ на заказ не дошёл (связь оборвалась) — сервер мог его принять. Перед повтором спрашиваем: принят — убираем из корзины
+// уже отправленное, иначе официант увидел бы заказ дважды
+function lostOrder(v) {
+    try {
+        if (v === undefined) { const l = JSON.parse(localStorage.getItem('qr_lost') || 'null'); return l && l.tb === hall + ':' + tableId && Date.now() - l.at < 3600000 ? l : null; }
+        if (v) localStorage.setItem('qr_lost', JSON.stringify(Object.assign({ at: Date.now(), tb: hall + ':' + tableId }, v))); else localStorage.removeItem('qr_lost');
+    } catch (e) {}
+    return null;
+}
+async function settleLost() {
+    const l = lostOrder(); if (!l) return;
+    let st;
+    try { const r = await fetch(API + '/api/call-status?ids=' + l.id, { headers: { 'ngrok-skip-browser-warning': '1' } }); if (!r.ok) throw 0; st = (await r.json())[l.id]; }
+    catch (e) { throw new Error(t('netErr')); }
+    if (st === 'pending' || st === 'accepted') {
+        for (const id in l.cart) if (cart[id]) { cart[id].qty = Math.round((cart[id].qty - l.cart[id]) * 1000) / 1000; if (cart[id].qty <= 0) delete cart[id]; }
+        saveCart(); updateCart(); trackCall(l.id, 'order');
+    }
+    lostOrder(null);
+}
 async function sendOrder() {
-    const ids = Object.keys(cart).filter(id => findItem(id));
+    let ids = Object.keys(cart).filter(id => findItem(id));
     if (!ids.length) return toast(t('empty'));
     if (cooldown) return toast(t('wait'));
     if (IS_PREVIEW) { closeSheets(); return toast(t('waitConfirm')); }
-    try { await checkGps(() => sendOrder()); } catch (e) { return; }
-    const btn = $('send-btn'); btn.disabled = true;
+    const btn = $('send-btn');
+    if (btn.disabled) return;
+    btn.disabled = true;   // до проверки места: пока телефон её ждёт, второе нажатие не шлёт заказ ещё раз (04.12)
+    try { await checkGps(() => sendOrder()); } catch (e) { btn.disabled = false; return; }
     cooldown = true; setTimeout(() => cooldown = false, 5000);
     const callId = newCallId();
     const payload = {};
+    try { await settleLost(); } catch (e) { btn.disabled = false; cooldown = false; return toast(e.message, 4000); }
+    ids = Object.keys(cart).filter(id => findItem(id));
+    if (!ids.length) { buildMenu(); closeSheets(); btn.disabled = false; return toast(t('waitConfirm'), 4000); }   // прошлый заказ дошёл целиком
     ids.forEach(id => { const d = findItem(id); payload[id] = { qty: cart[id].qty, comment: cart[id].comment || '', item: { id, name: d.raw.name, price: d.price } }; });
     try {
-        await postCall({ hall, tableId, tableName: t('table') + ' ' + tableId, type: 'order', callId, cart: payload });
+        await postCall({ hall, tableId, tableName: tableText(), type: 'order', callId, cart: payload });
         cart = {}; saveCart(); updateCart(); buildMenu(); closeSheets();
         trackCall(callId, 'order'); toast(t('waitConfirm'), 4000);
-    } catch (e) { toast(e.message, 4000); cooldown = false; }
+    } catch (e) {
+        const q = {}; ids.forEach(id => { q[id] = payload[id].qty; }); lostOrder({ id: callId, cart: q });
+        toast(e.message, 4000); cooldown = false;
+    }
     btn.disabled = false;
 }
 
@@ -1566,6 +1655,8 @@ async function getJson(url, base, tries) {
         return getJson(url, base, tries - 1);
     }
 }
+// 04.12: файла фото нет или не загрузился — карточка просто без фото, а не «сломанная картинка»
+document.addEventListener('error', e => { const el = e.target; if (el && el.tagName === 'IMG' && /^(ph|prod-ph)$/.test(el.className)) el.remove(); }, true);
 function chooseLang() {
     let l = null;
     try { l = localStorage.getItem('qr_lang'); } catch (e) {}
@@ -1579,10 +1670,30 @@ function applyAll() { applyTheme(); renderHome(); buildMenu(); updateCart(); }
 
 // Стол «Turist» (13.11): официант отметил стол — гость видит туристические цены (заказ сервер всё равно считает сам).
 // Первый раз и язык ещё не выбран, а языка телефона в меню нет — меню по-английски (если английский включён).
+// 04.12: спрашиваем каждые 3 с (было 30) — официант выбрал «Турист», и цены у гостя меняются сразу. Выключено в ресторане (off) — раз в минуту.
+let tourBusy = false, tourOff = false;
+// 04.12: название стола — как в программе («Kabinet 4»); обычный номер — «Стол 4» на языке гостя
+let tblName = null;   // { k: 'зал|стол', n }
+try { tblName = JSON.parse(sessionStorage.getItem('qr_tname') || 'null'); } catch (e) {}
+function tableText() { return tblName && tblName.n && tblName.k === hall + '|' + tableId ? tblName.n : t('table') + ' ' + tableId; }
+function setTableName(n) {
+    const k = hall + '|' + tableId;
+    if (tblName && tblName.k === k && tblName.n === n) return;
+    tblName = { k, n }; try { sessionStorage.setItem('qr_tname', JSON.stringify(tblName)); } catch (e) {}
+    if (S && tableId) $('table-chip').innerHTML = uiIcon('table') + esc(tableText());
+}
 async function checkTourist(first) {
-    if (!tableId) return;
+    if (!tableId || tourBusy) return;
+    tourBusy = true;
+    try { await checkTouristNow(first); } finally { tourBusy = false; }
+}
+async function checkTouristNow(first) {
     let j = null;
+    const at = hall + '|' + tableId;
     try { j = await getJson('/api/tourist-table?hall=' + encodeURIComponent(hall || '') + '&table=' + encodeURIComponent(tableId), API, 1); } catch (e) { return; }
+    if (at !== hall + '|' + tableId) return;   // пока спрашивали, гостя пересадили
+    if (j) setTableName(String(j.name || ''));
+    tourOff = !!(j && j.off);
     const next = j && j.tourist && j.prices && typeof j.prices === 'object' ? j.prices : null;
     if (JSON.stringify(next) === JSON.stringify(TOUR)) return;
     TOUR = next;
@@ -1592,6 +1703,8 @@ async function checkTourist(first) {
         if (!saved && !(S.languages.enabled || []).includes(nav) && lang !== 'en') { lang = 'en'; document.documentElement.lang = 'en'; renderHome(); }
     }
     buildMenu(); updateCart();
+    if ($('product-sheet').classList.contains('show') && $('prod-foot')) renderProductFoot();
+    if ($('cart-sheet').classList.contains('show')) renderCart();
 }
 
 async function init() {
@@ -1610,7 +1723,9 @@ async function init() {
         getJson('/guest_settings.json', API).then(s => { if (s && JSON.stringify(s) !== JSON.stringify(S)) { S = s; chooseLang(); applyAll(); } }).catch(() => {});
     }
     if (tracked().length) startTracking();
-    checkTourist(true); setInterval(() => { if (!document.hidden) checkTourist(false); }, 30000);
+    checkTourist(true);
+    let tourN = 0; setInterval(() => { if (!document.hidden && (!tourOff || ++tourN % 20 === 0)) checkTourist(false); }, 3000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkTourist(false); });
     history.replaceState({ screen: 'home' }, '');
     if (params.get('open') === 'menu') openMenu();
     gstatOpen();
