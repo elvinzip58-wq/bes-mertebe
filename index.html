@@ -468,6 +468,34 @@ html[data-tpl="vitrina"][data-mode="light"] #home > .lang-switch button.on { bac
 .sf-card .sf-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
 html[data-tpl="vitrina"] .sf-line { color: rgba(255,255,255,.6); position: relative; z-index: 2; }
 html[data-tpl="vitrina"] .sf-line b { color: #fff; }
+/* ===== Праздничный режим (17.12) ===== */
+.hd-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
+.hd-garland { position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 4; pointer-events: none; overflow: visible; }
+html[data-tpl="vitrina"] .hd-garland { position: fixed; top: env(safe-area-inset-top); }
+.hd-garland svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.hd-team { position: absolute; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.hd-team.back { z-index: 1; } .hd-team.front { z-index: 3; }
+.hd-logo { position: relative; z-index: 2; }
+.hd-b { position: absolute; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.hd-b i { position: absolute; left: -3px; top: -1px; width: 6px; height: 6px; border-radius: 1px; background: #4a4a4a; }
+.hd-b b { position: absolute; left: -6px; top: 4px; width: 12px; height: 17px; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%; background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--c) 45%);
+    box-shadow: 0 0 10px 2px var(--c), 0 0 22px 4px color-mix(in srgb, var(--c) 45%, transparent); animation: hdTw 2.2s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes hdTw { 0%, 100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .45; filter: brightness(.8); } }
+@keyframes hdIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.hd-music { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 6; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html[data-tpl="vitrina"] .hd-music { position: fixed; left: 62px; background: rgba(0,0,0,.35); color: #fff; border-color: rgba(255,255,255,.25); }
+.hd-music.on { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+html[data-tpl="vitrina"] .hd-music.on { background: rgba(255,255,255,.92); color: #1C2541; }
+.hd-music .hd-eq { display: none; align-items: flex-end; gap: 2px; height: 16px; }
+.hd-music.on .hd-note { display: none; }
+.hd-music.on .hd-eq { display: flex; }
+.hd-eq i { width: 3px; height: 10px; background: currentColor; border-radius: 2px; animation: hdEq .9s ease-in-out infinite; }
+.hd-eq i:nth-child(2) { animation-delay: .2s; } .hd-eq i:nth-child(3) { animation-delay: .45s; }
+@keyframes hdEq { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+.hd-tip { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 12px; z-index: 6; padding: 7px 12px; border-radius: 12px; font-size: 13px; background: var(--accent); color: var(--accent-text); animation: hdIn .4s ease both; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+html[data-tpl="vitrina"] .hd-tip { position: fixed; left: 62px; }
+@media (prefers-reduced-motion: reduce) { .hd-b b, .hd-eq i, .hd-tip { animation: none; } }
 </style>
 </head>
 <body>
@@ -924,6 +952,7 @@ function renderHome() {
     const svc = Math.max(0, +i.servicePct || 0);
     const svcText = svc ? t('svcNote').replace('{p}', String(svc).replace('.', ',')) : '';
     ['svc-home', 'svc-menu'].forEach(id => { $(id).textContent = svcText; $(id).classList.toggle('hidden', !svc); });
+    if (window.hdApply) hdApply();   // 17.12 праздничный режим
 
     const canService = !!tableId;
     $('btn-waiter').classList.toggle('hidden', !canService || !S.features.callWaiter);
@@ -1805,6 +1834,545 @@ const SF_IO = 'IntersectionObserver' in window ? new IntersectionObserver(list =
 }), { threshold: 0.6 }) : null;
 function sfWatch(el, k) { if (!SF_IO || !el || el.dataset.sfk) return; el.dataset.sfk = k; SF_IO.observe(el); }
 init();
+</script>
+<script>
+// ===== Праздничный режим (17.12, Nardan): крупные снежинки-кристаллы / листья / лепестки / сердечки / звёзды / конфетти,
+// гирлянда качается от пальца, частицы разлетаются от пальца, музыка по кнопке. Включается в админке (с датами «с — по»).
+// Один canvas, ~30 кадров/с, пауза в фоне. Надписи-поздравления нет (владелец 17.12: «убери надпись»).
+(function () {
+    const HD_T = {
+        ru: { musicOn: 'Включить музыку', musicOff: 'Выключить музыку', hint: 'Праздничная музыка' },
+        az: { musicOn: 'Musiqini aç', musicOff: 'Musiqini bağla', hint: 'Bayram musiqisi' },
+        en: { musicOn: 'Play music', musicOff: 'Stop music', hint: 'Holiday music' }
+    };
+    const ht = k => (HD_T[lang] || HD_T.ru)[k] || HD_T.ru[k] || '';
+    const MODES = ['newyear', 'novruz', 'ramadan', 'women', 'valentine', 'birthday'];
+    const DEF_MUSIC = { newyear: 'holiday_newyear.mp3?v=3' };
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    function active() {
+        const h = typeof S !== 'undefined' && S && S.holiday;
+        if (!h || !MODES.includes(h.mode)) return null;
+        const t0 = today();
+        if (h.from && t0 < h.from) return null;
+        if (h.to && t0 > h.to) return null;
+        return h;
+    }
+    let cur = '', cv = null, ctx = null, parts = [], raf = 0, last = 0, W = 0, H = 0, kind = '', audio = null;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    // ---------- снежинка-кристалл: рисуем один раз в картинку, потом только переносим (быстро) ----------
+    const SPR = [];
+    function crystal(size, blur, alpha) {
+        const pad = Math.ceil(blur * 3) + 2, s = size + pad * 2, c = document.createElement('canvas');
+        const k = Math.min(2, window.devicePixelRatio || 1);
+        c.width = c.height = Math.ceil(s * k);
+        const g = c.getContext('2d'); g.scale(k, k); g.translate(s / 2, s / 2);
+        if (blur) g.filter = 'blur(' + blur + 'px)';
+        g.strokeStyle = 'rgba(255,255,255,' + alpha + ')'; g.lineCap = 'round';
+        g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = size * .12;
+        const R = size / 2;
+        g.lineWidth = Math.max(1.2, size * .07);
+        for (let i = 0; i < 6; i++) {
+            g.save(); g.rotate(i * Math.PI / 3);
+            g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R); g.stroke();
+            [[.38, .3], [.66, .24]].forEach(([at, len]) => {
+                g.beginPath(); g.moveTo(0, -R * at); g.lineTo(-R * len, -R * (at + len * .85)); g.moveTo(0, -R * at); g.lineTo(R * len, -R * (at + len * .85)); g.stroke();
+            });
+            g.restore();
+        }
+        g.beginPath(); g.fillStyle = 'rgba(255,255,255,' + alpha + ')'; g.arc(0, 0, R * .12, 0, 6.29); g.fill();
+        return { c, s };
+    }
+    function sprites() {
+        if (SPR.length) return;
+        SPR.push(crystal(46, 0, .92), crystal(36, 1, .8), crystal(28, 2, .65), crystal(22, 4, .5));   // ближе — чётче, дальше — размытее
+    }
+
+    // ---------- частицы ----------
+    const COLORS = {
+        novruz: ['#6BBF59', '#8BC34A', '#4CAF50', '#F4C542'],
+        women: ['#F8BBD0', '#F48FB1', '#FFCDD2', '#FCE4EC'],
+        valentine: ['#E53950', '#FF6B81', '#FF8FA3'],
+        birthday: ['#FFC107', '#E91E63', '#03A9F4', '#8BC34A', '#9C27B0', '#FF5722'],
+        ramadan: ['#FFE08A', '#FFF3C4', '#FFD54F']
+    };
+    function make(k, y) {
+        const z = Math.random();
+        const p = { x: rnd(0, W), y: y == null ? rnd(-H, 0) : y, z, ph: rnd(0, 6.28), rot: rnd(0, 6.28), vr: rnd(-.8, .8), vx: 0 };
+        p.c = COLORS[k] ? COLORS[k][Math.floor(Math.random() * COLORS[k].length)] : '#fff';
+        if (k === 'newyear') {
+            p.sp = z > .75 ? 0 : z > .45 ? 1 : z > .2 ? 2 : 3;          // какая картинка
+            p.sc = rnd(.55, 1.05);                                     // разный размер внутри слоя
+            p.vy = [62, 48, 36, 26][p.sp] * rnd(.85, 1.2); p.sw = [26, 20, 14, 10][p.sp]; p.a = 1;
+        }
+        else if (k === 'valentine') { p.r = 6 + z * 8; p.vy = -(14 + z * 22); p.sw = 14; p.a = .35 + z * .45; p.y = y == null ? rnd(H, H * 2) : y; }
+        else if (k === 'ramadan') { p.r = 1 + z * 2.6; p.vy = 0; p.sw = 0; p.a = .5; p.y = rnd(0, H * .55); p.tw = rnd(.6, 1.8); }
+        else if (k === 'birthday') { p.r = 3 + z * 4; p.vy = 40 + z * 60; p.sw = 20; p.a = .9; }
+        else { p.r = 4 + z * 6; p.vy = 22 + z * 34; p.sw = 22 + z * 20; p.a = .55 + z * .4; }
+        if (reduce) { p.vy *= .6; p.sw *= .6; }
+        return p;
+    }
+    function count() {
+        if (kind === 'newyear') return W < 500 ? 42 : 60;
+        let n = Math.round(W * H / 14000);
+        if (kind === 'valentine') n = Math.round(n * .45);
+        if (kind === 'ramadan') n = Math.round(n * .7);
+        return Math.max(14, Math.min(64, n));
+    }
+    function heart(x, y, r) {
+        ctx.beginPath(); ctx.moveTo(x, y + r * .3);
+        ctx.bezierCurveTo(x, y - r * .2, x - r, y - r * .2, x - r, y + r * .25);
+        ctx.bezierCurveTo(x - r, y + r * .7, x, y + r, x, y + r * 1.2);
+        ctx.bezierCurveTo(x, y + r, x + r, y + r * .7, x + r, y + r * .25);
+        ctx.bezierCurveTo(x + r, y - r * .2, x, y - r * .2, x, y + r * .3); ctx.fill();
+    }
+    function star(x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .38 : r * 1.6; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill();
+    }
+    function draw(p, t) {
+        const x = p.x + Math.sin(t * .0006 * (0.6 + p.z) + p.ph) * p.sw;
+        if (kind === 'newyear') {
+            const s = SPR[p.sp], d = s.s * p.sc;
+            ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.rot); ctx.drawImage(s.c, -d / 2, -d / 2, d, d); ctx.restore();
+            return;
+        }
+        ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
+        if (kind === 'valentine') heart(x, p.y, p.r);
+        else if (kind === 'ramadan') { ctx.globalAlpha = p.a * (.45 + .55 * Math.abs(Math.sin(t * .001 * p.tw + p.ph))); star(p.x, p.y, p.r); }
+        else {
+            ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.rot);
+            if (kind === 'birthday') ctx.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9);
+            else { ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * (kind === 'novruz' ? .45 : .62), 0, 0, 6.29); ctx.fill(); }
+            ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+    }
+    // палец: частицы разлетаются, лампочки гирлянды качаются
+    const touch = { x: -999, y: -999, dx: 0, at: 0 };
+    function onMove(e) {
+        const p = e.touches ? e.touches[0] : e; if (!p) return;
+        const now = performance.now();
+        touch.dx = touch.at && now - touch.at < 120 ? p.clientX - touch.x : 0;
+        touch.x = p.clientX; touch.y = p.clientY; touch.at = now;
+        pushBulbs(p.clientX, p.clientY, touch.dx || rnd(-6, 6));
+        kick();
+    }
+    ['pointermove', 'pointerdown', 'touchmove', 'touchstart'].forEach(ev => addEventListener(ev, onMove, { passive: true }));
+    function frame(t) {
+        raf = requestAnimationFrame(frame);
+        if (t - last < 33) return;
+        const dt = Math.min(.1, (t - last) / 1000); last = t;
+        swingBulbs(dt);
+        flySanta(dt);
+        if (!ctx) return;
+        ctx.clearRect(0, 0, W, H);
+        const fresh = t - touch.at < 160;
+        for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            if (fresh) {   // отталкиваем от пальца
+                const dx = p.x - touch.x, dy = p.y - touch.y, d2 = dx * dx + dy * dy;
+                if (d2 < 9000) { const d = Math.sqrt(d2) || 1, f = (95 - d) * 9; p.vx += dx / d * f * dt * 3 + touch.dx * 2; p.y += dy / d * f * dt * .6; p.vr += rnd(-2, 2); }
+            }
+            p.x += p.vx * dt; p.vx *= .94;
+            p.y += (p.vy + (p.vb || 0)) * dt; if (p.vb) p.vb *= .95;
+            p.rot += p.vr * dt * .5; p.vr *= .995;
+            const gone = p.vy >= 0 ? p.y > H + 40 : p.y < -40;
+            if (gone) { if (p.burst || parts.length > count()) parts.splice(i, 1); else Object.assign(p, make(kind, p.vy >= 0 ? -40 : H + 30)); continue; }
+            if (p.x < -60) p.x = W + 50; else if (p.x > W + 60) p.x = -50;
+            draw(p, t);
+        }
+    }
+    function kick() { if (!raf && !document.hidden && (cv || bulbs.length || santa)) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function resize() {
+        if (!cv) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+        cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function fxStart(k) {
+        fxStop(); kind = k;
+        if (k === 'newyear') sprites();
+        cv = document.createElement('canvas'); cv.className = 'hd-fx'; cv.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cv); ctx = cv.getContext('2d'); resize();
+        parts = []; const n = count(); for (let i = 0; i < n; i++) parts.push(make(k, k === 'ramadan' ? undefined : rnd(-H * .1, H)));
+        if (k === 'birthday') burst(W / 2, H * .3, 60);
+        kick();
+    }
+    function fxStop() { if (cv) cv.remove(); cv = null; ctx = null; parts = []; }
+    function burst(x, y, n) {
+        if (!cv) return;
+        for (let i = 0; i < n; i++) {
+            const p = make(kind, y), a = rnd(0, 6.28), s = rnd(80, 260);
+            p.x = x; p.y = y; p.vx = Math.cos(a) * s; p.vb = Math.sin(a) * s - 120; p.vy = Math.abs(p.vy) || 40; p.sw = 4; p.burst = true;
+            parts.push(p);
+        }
+    }
+    addEventListener('resize', () => { resize(); placeBulbs(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { cancelAnimationFrame(raf); raf = 0; if (audio && !audio.paused) { audio.pause(); audio.dataset.resume = '1'; } }
+        else { kick(); if (audio && audio.dataset.resume) { delete audio.dataset.resume; audio.play().catch(() => {}); } }
+    });
+
+    // ---------- гирлянда: лампочки на проводе, качаются от пальца (пружина) ----------
+    let bulbs = [], gEl = null;
+    const BCOL = ['#FF4D4D', '#FFD54F', '#4FC3F7', '#81C784', '#F48FB1', '#FFA94D'];
+    function garlandOn() {
+        if (gEl) return;
+        gEl = document.createElement('div'); gEl.id = 'hd-garland'; gEl.className = 'hd-garland'; gEl.setAttribute('aria-hidden', 'true');
+        $('home').prepend(gEl); placeBulbs();
+    }
+    function garlandOff() { if (gEl) gEl.remove(); gEl = null; bulbs = []; }
+    function placeBulbs() {
+        if (!gEl) return;
+        const w = gEl.clientWidth || innerWidth, n = Math.max(9, Math.round(w / 34)), sag = 22;
+        let path = 'M0,4', html = '';
+        bulbs = [];
+        for (let i = 0; i < n; i++) {
+            const x0 = i * w / n, x1 = (i + 1) * w / n, mx = (x0 + x1) / 2;
+            path += ` Q${mx},${4 + sag} ${x1},4`;
+            const py = 4 + sag / 2;   // середина провисания
+            bulbs.push({ x: mx, y: py, a: 0, v: 0, el: null });
+            html += `<div class="hd-b" style="left:${mx}px;top:${py}px;--c:${BCOL[i % BCOL.length]};--d:${(i * .37 % 2.2).toFixed(2)}s"><i></i><b></b></div>`;
+        }
+        gEl.innerHTML = `<svg width="${w}" height="40" viewBox="0 0 ${w} 40"><path d="${path}" fill="none" stroke="rgba(25,25,25,.6)" stroke-width="2"/></svg>` + html;
+        [...gEl.querySelectorAll('.hd-b')].forEach((el, i) => bulbs[i].el = el);
+    }
+    function pushBulbs(x, y, dx) {
+        if (!gEl || !bulbs.length) return;
+        const top = gEl.getBoundingClientRect().top;
+        if (y - top > 80 || y < top - 10) return;
+        bulbs.forEach(b => { const d = Math.abs(b.x - x); if (d < 46) b.v += (dx > 0 ? 1 : -1) * Math.min(8, Math.abs(dx) * .3 + 3) * (1 - d / 46); });
+    }
+    function swingBulbs(dt) {
+        let moving = false;
+        bulbs.forEach(b => {
+            if (Math.abs(b.a) < .002 && Math.abs(b.v) < .01) { if (b.a) { b.a = 0; b.el.style.transform = ''; } return; }
+            b.v += (-28 * b.a - 1.6 * b.v) * dt; b.a += b.v * dt; b.a = Math.max(-.75, Math.min(.75, b.a));
+            b.el.style.transform = 'rotate(' + (b.a * 57.3).toFixed(1) + 'deg)'; moving = true;
+        });
+        if (!moving && !cv && !santa) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    // ---------- Дед Мороз на санях с упряжкой летает вокруг логотипа ----------
+    // Рисуется по кадрам на двух холстах: задний (за логотипом) и передний (перед ним) — сверху упряжка уходит за логотип.
+    // Олени бегут (ноги, головы), вожжи провисают, сани догоняют упряжку на пружине и кренятся, Дед Мороз машет рукой,
+    // помпон шапки болтается, за полозьями — золотой искрящийся след.
+    let santa = null;
+    const SZ = 1.75;   // размер упряжки
+    const SN = { a: -Math.PI / 2, t: 0, sl: null, hat: 0, hatV: 0, wave: 0, spark: [] };
+    function santaOn() {
+        if (santa) return;
+        const lg = $('logo'); if (!lg) return;
+        const back = document.createElement('canvas'), front = document.createElement('canvas');
+        back.className = 'hd-team back'; front.className = 'hd-team front';
+        lg.parentNode.insertBefore(back, lg); lg.parentNode.insertBefore(front, lg.nextSibling);
+        lg.classList.add('hd-logo');
+        santa = { back, front, bx: back.getContext('2d'), fx: front.getContext('2d'), w: 0, h: 0 };
+        SN.sl = null; SN.spark = [];
+        kick();
+    }
+    function santaOff() { if (santa) { santa.back.remove(); santa.front.remove(); } santa = null; const lg = $('logo'); if (lg) lg.classList.remove('hd-logo'); }
+    function santaSize(lg) {
+        const R = lg.offsetWidth / 2, rx = R + 86, ry = R * .5 + 20;
+        const w = Math.min(lg.parentNode.clientWidth, Math.round(2 * rx + 150)), h = Math.round(2 * ry + 150);
+        if (santa.w !== w || santa.h !== h) {
+            const k = Math.min(2, window.devicePixelRatio || 1);
+            [santa.back, santa.front].forEach(c => { c.width = w * k; c.height = h * k; c.style.width = w + 'px'; c.style.height = h + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); });
+            santa.w = w; santa.h = h;
+        }
+        const cx = lg.offsetLeft + R, cy = lg.offsetTop + R;
+        [santa.back, santa.front].forEach(c => { c.style.left = (cx - w / 2) + 'px'; c.style.top = (cy - h / 2) + 'px'; });
+        return { R, rx, ry, w, h };
+    }
+    const DEER = ['#8B5A2B', '#7A4E25', '#93633A', '#7F5228', '#8A5C30'];
+    // объём: свет сверху-слева, тень снизу-справа
+    function mix(hex, k) {   // k>0 светлее, k<0 темнее
+        const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = n >> 8 & 255, b = n & 255;
+        const t = k > 0 ? 255 : 0, a = Math.abs(k);
+        r = Math.round(r + (t - r) * a); gg = Math.round(gg + (t - gg) * a); b = Math.round(b + (t - b) * a);
+        return 'rgb(' + r + ',' + gg + ',' + b + ')';
+    }
+    function ball(g, x, y, rx, ry, col, rot) {   // объёмный эллипс
+        const gr = g.createRadialGradient(x - rx * .35, y - ry * .45, Math.min(rx, ry) * .1, x, y, Math.max(rx, ry) * 1.05);
+        gr.addColorStop(0, mix(col, .38)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, -.45));
+        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 6.29); g.fill();
+    }
+    function glint(g, x, y, r, a) { g.fillStyle = 'rgba(255,255,255,' + (a || .8) + ')'; g.beginPath(); g.ellipse(x, y, r, r * .6, -.5, 0, 6.29); g.fill(); }
+    function limb(g, pts, w, col) {   // объёмная палка: тёмная основа + светлая середина
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        const path = () => { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); };
+        g.strokeStyle = mix(col, -.4); g.lineWidth = w; path(); g.stroke();
+        g.strokeStyle = col; g.lineWidth = w * .62; g.save(); g.translate(-w * .12, -w * .12); path(); g.stroke(); g.restore();
+        g.strokeStyle = mix(col, .35); g.lineWidth = w * .22; g.save(); g.translate(-w * .2, -w * .2); path(); g.stroke(); g.restore();
+    }
+    function deer(g, ph, lead, col) {
+        const bob = Math.sin(ph * 2) * 1.1;
+        g.save(); g.translate(0, bob);
+        const leg = (x, off, far) => {
+            const a = Math.sin(ph + off) * .75, kneeA = a + .55 + Math.max(0, Math.sin(ph + off + 1.2)) * .9;
+            const kx = x + Math.sin(a) * 4.2, ky = -6 + Math.cos(a) * 4.2, hx = kx + Math.sin(kneeA) * 4.4, hy = ky + Math.cos(kneeA) * 4.4;
+            limb(g, [x, -7.5, kx, ky, hx, hy], 2.4, far ? mix(col, -.3) : col);
+            g.fillStyle = '#1E120A'; g.beginPath(); g.ellipse(hx, hy + .3, 1.3, .9, kneeA, 0, 6.29); g.fill();
+        };
+        leg(5, .5, true); leg(-6, Math.PI + .5, true);
+        // тень брюха + тело
+        ball(g, 0, -9.5, 9.6, 4.8, col, -.05);
+        g.fillStyle = 'rgba(255,236,210,.55)'; g.beginPath(); g.ellipse(1, -6.6, 6, 1.8, 0, 0, 6.29); g.fill();
+        glint(g, -3, -12.6, 3, .28);
+        ball(g, -9.8, -11.5 + Math.sin(ph * 2) * .8, 1.9, 1.3, '#F3E5D0', -.6);
+        leg(5, 0, false); leg(-6, Math.PI, false);
+        // шея и голова
+        const nod = Math.sin(ph * 2 + .6) * .12;
+        g.save(); g.translate(6.5, -11.5); g.rotate(-.75 + nod);
+        const ng = g.createLinearGradient(-2.6, 0, 2.6, 0); ng.addColorStop(0, mix(col, .25)); ng.addColorStop(1, mix(col, -.35));
+        g.fillStyle = ng; g.beginPath(); g.moveTo(-2.6, 0); g.lineTo(2.6, 0); g.lineTo(1.7, -7.8); g.lineTo(-1.7, -7.8); g.closePath(); g.fill();
+        g.translate(0, -8); g.rotate(.75 - nod * .5);
+        ball(g, -.6, -2.6, 1.2, 2.3, col, -.9);   // ухо
+        ball(g, 1.9, 0, 4.2, 2.8, col, .15);
+        ball(g, 4.6, .6, 2, 1.7, mix(col, .15), 0);   // морда
+        g.fillStyle = '#140C06'; g.beginPath(); g.arc(2.2, -.9, .85, 0, 6.29); g.fill(); glint(g, 1.95, -1.15, .3, .95);
+        // рога: тёмная основа + светлая грань
+        const ant = (w, c, dx) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+            g.moveTo(.6 + dx, -2); g.lineTo(-.6 + dx, -7); g.moveTo(-.2 + dx, -4.8); g.lineTo(-2.8 + dx, -6.6); g.moveTo(-.5 + dx, -6.4); g.lineTo(1.4 + dx, -8.6);
+            g.moveTo(1.6 + dx, -2); g.lineTo(2.6 + dx, -6.6); g.moveTo(2.2 + dx, -4.6); g.lineTo(4.4 + dx, -5.8); g.stroke(); };
+        g.lineCap = 'round'; ant(1.6, '#9C7A4E', 0); ant(.6, '#F1DDB8', -.25);
+        if (lead) {
+            const glow = .6 + .4 * Math.sin(SN.t * 5);
+            const rg = g.createRadialGradient(6.3, .4, 0, 6.3, .4, 5.5); rg.addColorStop(0, 'rgba(255,70,70,' + (.6 * glow) + ')'); rg.addColorStop(1, 'rgba(255,70,70,0)');
+            g.fillStyle = rg; g.beginPath(); g.arc(6.3, .4, 5.5, 0, 6.29); g.fill();
+            ball(g, 6.3, .4, 1.6, 1.6, '#FF2020'); glint(g, 5.9, -.1, .5, .9);
+        } else { ball(g, 6.3, .4, 1.2, 1.1, '#2B1A0E'); glint(g, 6, .05, .35, .6); }
+        g.restore();
+        // упряжь с бубенчиком
+        limb(g, [-3, -13.8, -1, -5.2], 1.6, '#C62828');
+        ball(g, -1.7, -8.8, 1.3, 1.3, '#FFC52E'); glint(g, -2.1, -9.3, .45, .9);
+        g.restore();
+    }
+    function box(g, x, y, w, h, d, col, rib) {   // подарок-коробка в объёме: перед, верх, бок
+        g.fillStyle = col; g.fillRect(x, y, w, h);
+        g.fillStyle = mix(col, .35); g.beginPath(); g.moveTo(x, y); g.lineTo(x + d, y - d * .8); g.lineTo(x + w + d, y - d * .8); g.lineTo(x + w, y); g.closePath(); g.fill();
+        g.fillStyle = mix(col, -.4); g.beginPath(); g.moveTo(x + w, y); g.lineTo(x + w + d, y - d * .8); g.lineTo(x + w + d, y + h - d * .8); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+        g.fillStyle = rib; g.fillRect(x + w / 2 - .45, y, .9, h);
+        g.beginPath(); g.moveTo(x + w / 2 - .45, y); g.lineTo(x + w / 2 - .45 + d, y - d * .8); g.lineTo(x + w / 2 + .45 + d, y - d * .8); g.lineTo(x + w / 2 + .45, y); g.fill();
+        ball(g, x + w / 2 + d / 2 - .8, y - d * .4 - .6, 1, .7, rib); ball(g, x + w / 2 + d / 2 + .8, y - d * .4 - .6, 1, .7, rib);
+    }
+    function sleigh(g, ph, waveA) { sleighRider(g, ph, waveA); sleighBody(g); }
+    function sleighRider(g, ph, waveA) {
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        // задняя стенка саней (внутренняя сторона видна — объём)
+        g.fillStyle = '#5E0B0B'; g.beginPath(); g.ellipse(-2, -9.6, 14.5, 2.6, 0, 0, 6.29); g.fill();
+        // мешок с подарками
+        ball(g, -12, -16, 6.6, 7.2, '#7A5634', -.2);
+        g.strokeStyle = '#4A321C'; g.lineWidth = .7; g.beginPath(); g.moveTo(-14, -21); g.quadraticCurveTo(-12, -19.5, -10, -21.5); g.stroke();
+        box(g, -16.5, -26, 4.6, 4.2, 1.8, '#2E7D32', '#FFD54F');
+        box(g, -11.2, -24.6, 4, 3.6, 1.6, '#1565C0', '#F5F5F5');
+        // Дед Мороз
+        ball(g, -1, -14.5, 6.4, 7.4, '#D62828');
+        ball(g, -1, -11.1, 6.3, 1.25, '#F4F4F4');   // мех
+        const bl = g.createLinearGradient(0, -10.3, 0, -8.6); bl.addColorStop(0, '#444'); bl.addColorStop(1, '#111');
+        g.fillStyle = bl; g.fillRect(-7, -10.3, 12.2, 1.7);
+        const bk = g.createLinearGradient(-2, 0, .6, 0); bk.addColorStop(0, '#FFE082'); bk.addColorStop(1, '#C9930E');
+        g.fillStyle = bk; g.fillRect(-2.1, -10.6, 2.6, 2.3);
+        // рука с вожжами
+        limb(g, [2, -16, 7.5, -12.5], 3.2, '#D62828');
+        ball(g, 8.3, -12.2, 1.8, 1.8, '#3A2A1E'); glint(g, 7.8, -12.8, .5, .5);
+        // голова: лицо, щёки, борода с тенью
+        ball(g, 0, -24.5, 3.7, 3.7, '#F2C29E');
+        g.fillStyle = 'rgba(230,110,100,.45)'; g.beginPath(); g.arc(2.2, -23.6, 1.1, 0, 6.29); g.fill();
+        const bd = g.createLinearGradient(0, -24, 0, -15.5); bd.addColorStop(0, '#FFFFFF'); bd.addColorStop(1, '#C9CED6');
+        g.fillStyle = bd; g.beginPath(); g.moveTo(-3.8, -24); g.quadraticCurveTo(-3.6, -16.2, 0, -15.4); g.quadraticCurveTo(3.6, -16.2, 3.8, -24); g.quadraticCurveTo(0, -21.4, -3.8, -24); g.fill();
+        g.strokeStyle = 'rgba(150,160,175,.6)'; g.lineWidth = .4; g.beginPath(); g.moveTo(-1.2, -20.5); g.lineTo(-.8, -17); g.moveTo(1.4, -20.5); g.lineTo(1.1, -17); g.stroke();
+        ball(g, 0, -22, 3.2, 1.1, '#F7F7F7');   // усы
+        ball(g, 1.3, -24.4, 1, .9, '#E58A7E');   // нос
+        g.fillStyle = '#1B120A'; g.beginPath(); g.arc(1.7, -26, .55, 0, 6.29); g.fill(); glint(g, 1.5, -26.2, .2, .9);
+        // шапка: кончик болтается
+        const ha = SN.hat, px = -4.5 - 4 * Math.cos(ha), py = -30.5 - 3 * Math.sin(ha);
+        const hg = g.createLinearGradient(-4, -33, 4, -27); hg.addColorStop(0, '#F04848'); hg.addColorStop(1, '#9E1414');
+        g.fillStyle = hg; g.beginPath(); g.moveTo(-3.9, -27); g.quadraticCurveTo(-1, -33.5, px, py); g.quadraticCurveTo(1, -31, 3.9, -27); g.closePath(); g.fill();
+        ball(g, 0, -27.6, 4.5, 1.25, '#F4F4F4');
+        ball(g, px, py, 1.8, 1.8, '#FFFFFF');
+        // машущая рука
+        g.save(); g.translate(-4, -18.5); g.rotate(-2.3 + waveA);
+        limb(g, [0, 0, 6.5, 0], 3.2, '#D62828');
+        g.translate(6.5, 0); g.rotate(-.6 + waveA * .9);
+        limb(g, [0, 0, 4.5, 0], 3, '#D62828');
+        ball(g, 5.1, 0, 1.4, .8, '#F4F4F4');
+        ball(g, 6.4, 0, 1.8, 1.8, '#3A2A1E'); glint(g, 5.9, -.6, .5, .5);
+        g.restore();
+    }
+    function sleighBody(g) {
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        // корпус саней: глянцевый лак
+        const body = () => { g.beginPath();
+            g.moveTo(-17, -7); g.quadraticCurveTo(-21, -15, -15.5, -17.5); g.quadraticCurveTo(-13.5, -12, -9, -9.5); g.lineTo(8, -9.5);
+            g.quadraticCurveTo(13, -9.5, 14.5, -13); g.quadraticCurveTo(17.5, -9, 13, -3.5); g.lineTo(-14, -3.5); g.closePath(); };
+        const sg = g.createLinearGradient(0, -17.5, 0, -3.5); sg.addColorStop(0, '#F24B4B'); sg.addColorStop(.35, '#C81E1E'); sg.addColorStop(1, '#6E0808');
+        g.fillStyle = sg; body(); g.fill();
+        g.strokeStyle = '#4A0505'; g.lineWidth = .6; body(); g.stroke();
+        // блик лака
+        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = .9; g.beginPath(); g.moveTo(-17.6, -10); g.quadraticCurveTo(-19, -15, -16, -16.4); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(-8.5, -8.4); g.lineTo(7, -8.4); g.stroke();
+        // золотой узор
+        const gd = g.createLinearGradient(0, -7.4, 0, -5.6); gd.addColorStop(0, '#FFF0A8'); gd.addColorStop(.5, '#E8B730'); gd.addColorStop(1, '#8A6410');
+        g.strokeStyle = gd; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-15.5, -6.5); g.lineTo(12, -6.5); g.stroke();
+        g.lineWidth = 1.2; g.strokeStyle = '#E8B730'; g.beginPath(); g.arc(-15.5, -15.5, 1.7, 0, 6.29); g.stroke();
+        glint(g, -16.1, -16.2, .5, .8);
+        // полозья: золото с бликом
+        const rn = (w, c, dy) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+            g.moveTo(-10, -3.5 + dy); g.lineTo(-10, 1 + dy); g.moveTo(8, -3.5 + dy); g.lineTo(8, 1 + dy);
+            g.moveTo(-18, 1 + dy); g.lineTo(14, 1 + dy); g.quadraticCurveTo(20, 1 + dy, 19, -4 + dy); g.quadraticCurveTo(18.2, -7 + dy, 15.8, -5.5 + dy); g.stroke(); };
+        rn(2.6, '#7A5608', .25); rn(1.8, '#E0AE2E', 0); rn(.6, '#FFF3B8', -.45);
+    }
+    // Толщина фигуры: рисуем её в отдельный холст, затем ставим несколько тёмных копий «в глубину» и сверху яркую.
+    // Когда упряжка разворачивается и становится узкой, копии расходятся в стороны — видно тело, а не полоску.
+    const TH = { a: document.createElement('canvas'), b: document.createElement('canvas'), r: document.createElement('canvas') };
+    // draw — то, что получает толщину (корпус саней / олень), mid — то, что сидит посередине и не вытягивается (Дед Мороз с мешком)
+    function thick(g, p, k, depth, draw, alpha, mid) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.ceil(72 * k * dpr), H = Math.ceil(58 * k * dpr);
+        const A = TH.a, B = TH.b, R = TH.r;
+        if (A.width !== W || A.height !== H) { A.width = B.width = R.width = W; A.height = B.height = R.height = H; }
+        const paint = (cv, fn) => { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(36 * k, 46 * k); fn(c); };
+        paint(A, draw); if (mid) paint(R, mid);
+        const D = depth * k, ox = p.c * D, oy = p.sn * D * .35, n = Math.min(32, Math.max(1, Math.round(Math.abs(ox) / (.55 * k)) + 1));
+        const near = p.sn >= 0 ? 1 : -1;
+        g.save(); g.globalAlpha = alpha;
+        const put = (img, t) => g.drawImage(img, p.x - 36 * k + t * ox, p.y - 46 * k + t * oy, W / dpr, H / dpr);
+        if (n > 1) {
+            const b = B.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'copy'; b.drawImage(A, 0, 0);
+            b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(25,10,4,.5)'; b.fillRect(0, 0, W, H); b.globalCompositeOperation = 'source-over';
+        }
+        // дальний борт (как у настоящих саней — его внешняя сторона), затем тёмная толщина до середины, седок, толщина до ближнего борта
+        let midDone = !mid;
+        for (let i = 0; i <= n; i++) {
+            const t = -near * (.5 - i / n);
+            if (!midDone && i / n >= .5) { put(R, 0); midDone = true; }
+            if (i === n) put(A, t);
+            else if (i === 0 && n > 1) put(A, t);
+            else if (n > 1) { put(B, t); }
+        }
+        if (!midDone) put(R, 0);
+        g.restore();
+    }
+    function flySanta(dt) {
+        if (!santa) return;
+        const lg = $('logo'); if (!lg || !lg.offsetWidth) return;
+        const { rx, ry, w, h } = santaSize(lg), cx = w / 2, cy = h / 2 + 8;
+        SN.t += dt; SN.a += dt * (reduce ? .32 : .62);
+        // d — проекция направления полёта на экран (плавный поворот), c/sn — для толщины фигуры в глубину
+        const pt = a => ({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, s: Math.sin(a), d: -Math.sin(a), c: Math.cos(a), sn: Math.sin(a) });
+        const gap = 23 * SZ / rx, A = SN.a;
+        // сани — на пружине за упряжкой
+        const tgt = pt(A - gap * 3.4);
+        if (!SN.sl) SN.sl = { x: tgt.x, y: tgt.y, vx: 0, vy: 0 };
+        const sl = SN.sl;
+        sl.vx += (tgt.x - sl.x) * 70 * dt; sl.vy += (tgt.y - sl.y) * 70 * dt; sl.vx *= Math.max(0, 1 - 9 * dt); sl.vy *= Math.max(0, 1 - 9 * dt);
+        sl.x += sl.vx * dt; sl.y += sl.vy * dt;
+        // помпон шапки: пружина, раскачивается от движения
+        SN.hatV += (-30 * (SN.hat - .4) - 3 * SN.hatV + sl.vy * .06 + Math.sin(SN.t * 7) * 2) * dt; SN.hat += SN.hatV * dt;
+        // машет рукой: когда летит перед логотипом и раз в несколько секунд
+        const wantWave = tgt.s > .15 || (SN.t % 5) < 1.6 ? 1 : 0;
+        SN.wave += (wantWave - SN.wave) * Math.min(1, dt * 4);
+        const waveA = SN.wave * (.55 + Math.sin(SN.t * 11) * .45);
+        const items = [];
+        // упряжка: Рудольф впереди, за ним две пары
+        const team = [[0, 0, true], [1.05, -1, false], [1.05, 1, false], [2.1, -1, false], [2.1, 1, false]];
+        team.forEach(([k, side, lead], i) => { const p = pt(A - gap * k); p.y += side * 3.2 * SZ; p.x += side * 2.2 * SZ * p.d; p.kind = 'deer'; p.lead = lead; p.ph = SN.t * 13 + i * .9; p.col = DEER[i]; p.side = side; items.push(p); });
+        const sp = { x: sl.x, y: sl.y, s: tgt.s, d: tgt.d, kind: 'sleigh', c: tgt.c, sn: tgt.sn, tilt: Math.max(-.3, Math.min(.3, sl.vy * .01 * Math.sign(tgt.d || 1))) };
+        items.push(sp);
+        [santa.bx, santa.fx].forEach(g => g.clearRect(0, 0, w, h));
+        // золотой след от полозьев
+        if (Math.random() < .9) for (let n = 0; n < 2; n++) SN.spark.push({ x: sl.x - 15 * SZ * Math.sign(tgt.d || 1) * (.75 + .25 * tgt.s) + rnd(-4, 4), y: sl.y + 2 * SZ + rnd(-2, 2), vx: rnd(-10, 10), vy: rnd(6, 22), life: 1, r: rnd(1.5, 3.2), s: tgt.s, tw: rnd(0, 6) });
+        for (let i = SN.spark.length - 1; i >= 0; i--) {
+            const p = SN.spark[i]; p.life -= dt * .65; if (p.life <= 0) { SN.spark.splice(i, 1); continue; }
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            const g = p.s > 0 ? santa.fx : santa.bx, a = p.life * (.6 + .4 * Math.sin(SN.t * 14 + p.tw));
+            g.globalAlpha = Math.max(0, a * .45); g.fillStyle = '#FFC93C'; g.beginPath(); g.arc(p.x, p.y, p.r * 2.6, 0, 6.29); g.fill();
+            g.globalAlpha = Math.max(0, a); g.fillStyle = p.life > .6 ? '#FFF6C9' : '#FFD54F';
+            g.beginPath(); for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4, rr = j % 2 ? p.r * .45 : p.r * 1.6; g.lineTo(p.x + Math.cos(an) * rr, p.y + Math.sin(an) * rr); } g.closePath(); g.fill();
+        }
+        santa.bx.globalAlpha = santa.fx.globalAlpha = 1;
+        // вожжи: от руки Деда Мороза к оленям, провисают
+        const dirOf = p => (p.d >= 0 ? 1 : -1) * Math.max(.2, Math.abs(p.d));
+        const sc = p => (.72 + .28 * p.s) * SZ;
+        const hand = { x: sl.x + dirOf(sp) * 8.2 * sc(sp), y: sl.y - 12.2 * sc(sp), s: sp.s };
+        items.filter(p => p.kind === 'deer' && p.side >= 0 && !p.lead).forEach(p => {
+            const nx = p.x + dirOf(p) * 10 * sc(p), ny = p.y - 13 * sc(p), g = (p.s + hand.s) / 2 > 0 ? santa.fx : santa.bx;
+            g.strokeStyle = 'rgba(201,162,39,.9)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(hand.x, hand.y); g.quadraticCurveTo((hand.x + nx) / 2, Math.max(hand.y, ny) + 6, nx, ny); g.stroke();
+        });
+        // дальние — первыми
+        items.sort((a, b) => a.y - b.y).forEach(p => {
+            const g = p.s > 0 ? santa.fx : santa.bx, k = sc(p), sx = dirOf(p);
+            const rock = c => c.rotate(p.tilt + Math.sin(SN.t * 3) * .04);
+            if (p.kind === 'deer') thick(g, p, k, 5, c => { c.scale(sx * k, k); deer(c, p.ph, p.lead, p.col); }, p.side < 0 ? .9 : 1);
+            else {   // седок не сплющивается так сильно, как борт саней: человек спереди тоже широкий
+                const rsx = (sx >= 0 ? 1 : -1) * Math.max(.62, Math.abs(sx));
+                thick(g, p, k, 15, c => { c.scale(sx * k, k); rock(c); sleighBody(c); }, 1, c => { c.scale(rsx * k, k); rock(c); sleighRider(c, SN.t, waveA); });
+            }
+        });
+    }
+    // ---------- музыка ----------
+    function musicBtn(h) {
+        const src = h.music ? (safeUrl(h.musicSrc) || DEF_MUSIC[h.mode] || '') : '';
+        let b = $('hd-music');
+        if (!src) { if (b) b.remove(); if (audio) { audio.pause(); audio = null; } return; }
+        if (!b) {
+            b = document.createElement('button'); b.type = 'button'; b.id = 'hd-music'; b.className = 'hd-music';
+            b.innerHTML = '<span class="hd-note"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 17.5a3 3 0 1 1-2-2.83V5.5l11-2.5v11.5a3 3 0 1 1-2-2.83V7.1l-7 1.6v8.8z"/></svg></span><span class="hd-eq"><i></i><i></i><i></i></span>';
+            $('home').appendChild(b);
+            b.onclick = () => toggle(true);
+        }
+        if (!audio || audio.dataset.src !== src) {
+            if (audio) audio.pause();
+            audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.dataset.src = src; audio.src = src; audio.volume = 0;
+            audio.onerror = () => { b.remove(); audio = null; };
+            b.classList.remove('on');
+        }
+        b.setAttribute('aria-label', ht(b.classList.contains('on') ? 'musicOff' : 'musicOn'));
+    }
+    function fade(to, ms, done) {
+        const a = audio; if (!a) return; const from = a.volume, t0 = performance.now();
+        const step = n => { if (a !== audio) return; const k = Math.min(1, (n - t0) / ms); a.volume = from + (to - from) * k; if (k < 1) requestAnimationFrame(step); else if (done) done(); };
+        requestAnimationFrame(step);
+    }
+    // manual — нажали саму кнопку: запоминаем выбор гостя (выключил — больше сам не включится)
+    function toggle(manual) {
+        const b = $('hd-music'); if (!audio || !b) return;
+        if (b.classList.contains('on')) { b.classList.remove('on'); fade(0, 600, () => audio && audio.pause()); if (manual) try { localStorage.setItem('hd_music_off', '1'); } catch (e) {} }
+        else { b.classList.add('on'); audio.play().then(() => { started = true; fade(.6, 1500); }).catch(() => b.classList.remove('on')); if (manual) try { localStorage.removeItem('hd_music_off'); } catch (e) {} }
+        b.setAttribute('aria-label', ht(b.classList.contains('on') ? 'musicOff' : 'musicOn'));
+    }
+    // Как в monyo: музыка начинает играть сама после первого касания гостя (браузер не даёт играть звук до касания).
+    // Если гость выключил кнопкой — больше сама не включается.
+    let started = false;
+    function firstTouch(e) {
+        if (started) return;
+        const b = $('hd-music'); if (!audio || !b) return;
+        if (e && e.target && e.target.closest && e.target.closest('#hd-music')) return;   // кнопку обрабатывает сама кнопка
+        let off = false; try { off = localStorage.getItem('hd_music_off') === '1'; } catch (x) {}
+        if (off) { started = true; return; }
+        if (!b.classList.contains('on')) toggle(false);
+    }
+    ['click', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, firstTouch, { capture: true, passive: true }));
+
+    // ---------- включить / выключить ----------
+    window.hdApply = function () {
+        const h = active();
+        document.documentElement.dataset.holiday = h ? h.mode : '';
+        if (!h) {
+            if (cur) { fxStop(); garlandOff(); santaOff(); const m = $('hd-music'); if (m) m.remove(); if (audio) { audio.pause(); audio = null; } }
+            cur = ''; return;
+        }
+        musicBtn(h);
+        const key = h.mode + '|' + (h.effect !== false);
+        if (key === cur) return;
+        cur = key;
+        if (h.mode === 'newyear' && h.effect !== false) { garlandOn(); santaOn(); } else { garlandOff(); santaOff(); }
+        if (h.effect !== false) fxStart(h.mode); else fxStop();
+    };
+    if (typeof S !== 'undefined' && S) hdApply();
+})();
 </script>
 </body>
 </html>
