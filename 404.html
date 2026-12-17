@@ -496,6 +496,21 @@ html[data-tpl="vitrina"] .hd-music.on { background: rgba(255,255,255,.92); color
 .hd-tip { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 12px; z-index: 6; padding: 7px 12px; border-radius: 12px; font-size: 13px; background: var(--accent); color: var(--accent-text); animation: hdIn .4s ease both; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 html[data-tpl="vitrina"] .hd-tip { position: fixed; left: 62px; }
 @media (prefers-reduced-motion: reduce) { .hd-b b, .hd-eq i, .hd-tip { animation: none; } }
+/* 18.12 состав банкета / сета списком по разделам (описание вида «Раздел: блюдо, блюдо» построчно) */
+.bq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
+.bq-chip { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); }
+.bq-sec { margin-top: 16px; }
+.bq-t { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.bq-t .ic { font-size: 16px; letter-spacing: 0; }
+.bq-t .n { margin-left: auto; font-size: 11.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; }
+.bq-list { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.bq-list li { position: relative; padding: 8px 0 8px 18px; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.bq-list li::before { content: ""; position: absolute; left: 3px; top: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .7; }
+.bq-ch { margin-top: 6px; padding: 2px 12px; border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.bq-ch .bq-list { border-top: none; margin: 0; }
+.bq-ch .bq-list li { border-bottom: none; }
+.bq-ch .bq-list li + li { border-top: 1px dotted color-mix(in srgb, var(--accent) 30%, transparent); }
+.bq-ch .bq-list li::before { background: none; border: 1.5px solid var(--accent); width: 7px; height: 7px; top: 13px; }
 </style>
 </head>
 <body>
@@ -1206,7 +1221,7 @@ function cardHtml(d) {
         (d.video ? `<span class="badge vbadge">${uiIcon('play')}${esc(t('dishVideo'))}</span>` : '');
     const left = (!d.stop && d.left != null && d.left <= 5) ? ` · ${esc(t('left'))}: ${d.left}` : '';
     const control = d.stop ? `<span class="stopped-label">${esc(t('stop'))}</span>` : shut(d) && !q ? setLockHtml(d) : (tableId && S.features.ordering ? qtyHtml(d.id, q) : '');
-    const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${d.desc ? `<div class="desc">${esc(d.desc)}</div>` : ''}${d.hours && !shut(d) ? `<div class="set-time">${uiIcon('clock')}${esc(d.hours.replace('-', '–'))}</div>` : ''}
+    const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${d.desc ? `<div class="desc">${esc(bqCard(d.desc))}</div>` : ''}${d.hours && !shut(d) ? `<div class="set-time">${uiIcon('clock')}${esc(d.hours.replace('-', '–'))}</div>` : ''}
         <div class="bottom"><span class="price">${money(d.price)}${d.weight ? perKg() : ''}<small style="color:var(--muted);font-weight:600;font-size:12px">${left}</small></span><span id="q-${d.id}" onclick="event.stopPropagation()">${control}</span></div></div>`;
     const inner = window.LAYOUT === 'list' ? info + img : img + info;
     return `<div class="card ${d.stop ? 'stopped' : ''} ${shut(d) ? 'shut' : ''}" onclick="openProduct('${d.id}')">${inner}</div>`;
@@ -1398,6 +1413,66 @@ function flyToCart(ev) {
 //  КАРТОЧКА БЛЮДА
 // =====================================================================
 let curProduct = null;
+// ===== 18.12 Состав банкета / сета по разделам =====
+// Описание вида «Salatlar: A, B, C» построчно (2+ таких строк) показываем списком по разделам; первая строка без «:»
+// («1 nəfər üçün» / «На 1 человека») — меткой. Раздел «(seçim ilə)» или с «və ya / или / or» — «на выбор одно».
+const BQ_T = {
+    az: { per: '1 nəfər', sec: 'bölmə', items: 'ad', choice: 'Seçimli', pick: 'birini seçin' },
+    ru: { per: '1 человек', sec: 'разделов', items: 'блюд', choice: 'на выбор', pick: 'одно на выбор' },
+    en: { per: '1 person', sec: 'sections', items: 'items', choice: 'choice', pick: 'choose one' } };
+function bqT(k) { return (BQ_T[lang] || BQ_T.ru)[k]; }
+const BQ_ICONS = [[/soyuq|salat|холод|салат|cold|salad/i, '🥗'], [/qəlyanalt|закуск|starter|appetizer/i, '🥟'], [/kabab|кебаб|шашлык|kebab/i, '🍢'],
+    [/desert|десерт|dessert|meyvə|фрукт|fruit/i, '🍰'], [/içki|напит|drink/i, '🥤'], [/uşaq|детск|kid|child/i, '🧒'], [/pizza|пицц/i, '🍕'],
+    [/isti|горяч|hot|əsas|основн|main|yemək|блюд|dish/i, '🍲']];
+// делит по запятым и «və ya / или / or», но не внутри скобок: «Tərəvəz kababı (pomidor, badımcan, bibər)» — один пункт
+function bqSplit(body) {
+    const out = []; let depth = 0, cur = '', alt = false;
+    const words = /^\s+(?:və ya|или|or)\s+/i;
+    for (let i = 0; i < body.length; i++) {
+        const ch = body[i];
+        if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1);
+        if (!depth) {
+            if (ch === ',') { out.push(cur); cur = ''; continue; }
+            const m = body.slice(i).match(words);
+            if (m) { out.push(cur); cur = ''; alt = true; i += m[0].length - 1; continue; }
+        }
+        cur += ch;
+    }
+    out.push(cur);
+    return { items: out.map(x => x.trim().replace(/\.$/, '')).filter(Boolean), alt };
+}
+function bqPer(ln) {   // «1 nəfər üçün» → «1 nəfər»; «Ana və uşaq üçün» — как есть
+    if (/^1 nəfər üçün$|^на 1 человека$|^per person$|^for 1 person$/i.test(ln)) return bqT('per');
+    return ln.length <= 40 ? ln : '';
+}
+function bqParse(desc) {
+    if (!desc || desc.indexOf('\n') < 0) return null;
+    const lines = desc.split(/\r?\n/).map(x => x.trim()).filter(Boolean), secs = []; let per = '';
+    for (const ln of lines) {
+        const m = ln.match(/^([^:]{2,48}):\s*(.+)$/);
+        if (m) {
+            let title = m[1].trim(), body = m[2].trim();
+            const sp = bqSplit(body), choice = /seçim|выбор|choice|choose/i.test(title) || sp.alt;
+            title = title.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+            secs.push({ title, items: sp.items, choice: choice && sp.items.length > 1 });
+        } else if (!secs.length) per = per || bqPer(ln);
+        else secs[secs.length - 1].items.push(ln);
+    }
+    if (secs.length < 2) return null;
+    return { per, secs, count: secs.reduce((n, x) => n + (x.choice ? 1 : x.items.length), 0), choices: secs.filter(x => x.choice).length };
+}
+function bqCard(desc) {   // строка в плитке вместо обрезанного текста
+    const b = bqParse(desc); if (!b) return desc;
+    return b.secs.length + ' ' + bqT('sec') + ' · ' + b.count + ' ' + bqT('items') + (b.choices ? ' · ' + bqT('choice') + ': ' + b.choices : '');
+}
+function bqHtml(desc) {   // в окне блюда
+    const b = bqParse(desc); if (!b) return desc ? `<p class="muted">${esc(desc)}</p>` : '';
+    const icon = t => (BQ_ICONS.find(x => x[0].test(t)) || [0, '🍽️'])[1];
+    const list = items => '<ul class="bq-list">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+    return '<div class="bq-chips">' + (b.per ? `<span class="bq-chip">${esc(b.per)}</span>` : '') + `<span class="bq-chip">${b.count} ${esc(bqT('items'))}</span></div>` +
+        b.secs.map(x => `<div class="bq-sec"><div class="bq-t"><span class="ic">${icon(x.title)}</span>${esc(x.title)}<span class="n">${x.choice ? esc(bqT('pick')) : x.items.length}</span></div>` +
+            (x.choice ? `<div class="bq-ch">${list(x.items)}</div>` : list(x.items)) + '</div>').join('');
+}
 function openProduct(id) {
     const d = findItem(id); if (!d) return;
     curProduct = id; gstat({ t: 'dish', name: (d.raw && d.raw.name) || d.name });
@@ -1407,7 +1482,7 @@ function openProduct(id) {
         : (d.photo ? `<img class="prod-ph" src="${esc(d.photo)}" alt="">` : '');
     $('product-body').innerHTML = media +
         (d.badge ? badgeHtml(d.badge) : '') +
-        `<h2 style="margin-bottom:6px">${esc(d.name)}</h2>` + (d.desc ? `<p class="muted">${esc(d.desc)}</p>` : '') +
+        `<h2 style="margin-bottom:6px">${esc(d.name)}</h2>` + bqHtml(d.desc) +
         `<div class="sheet-foot" id="prod-foot"></div>`;
     renderProductFoot();
     openSheet('product-sheet');
@@ -2331,9 +2406,10 @@ init();
         }
         b.setAttribute('aria-label', ht(b.classList.contains('on') ? 'musicOff' : 'musicOn'));
     }
+    // 17.12: время кадра бывает раньше t0 — громкость уходила ниже 0 (IndexSizeError), поэтому ограничиваем 0…1
     function fade(to, ms, done) {
         const a = audio; if (!a) return; const from = a.volume, t0 = performance.now();
-        const step = n => { if (a !== audio) return; const k = Math.min(1, (n - t0) / ms); a.volume = from + (to - from) * k; if (k < 1) requestAnimationFrame(step); else if (done) done(); };
+        const step = n => { if (a !== audio) return; const k = Math.max(0, Math.min(1, (n - t0) / ms)); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
         requestAnimationFrame(step);
     }
     // manual — нажали саму кнопку: запоминаем выбор гостя (выключил — больше сам не включится)
