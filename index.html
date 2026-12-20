@@ -499,6 +499,8 @@ html[data-tpl="vitrina"] .hd-tip { position: fixed; left: 62px; }
 /* 18.12 состав банкета / сета списком по разделам (описание вида «Раздел: блюдо, блюдо» построчно) */
 .bq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
 .bq-chip { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); }
+.bq-note { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.bq-note i { font-style: normal; font-size: 20px; flex: none; }
 .bq-sec { margin-top: 16px; }
 .bq-t { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .bq-t .ic { font-size: 16px; letter-spacing: 0; }
@@ -1221,7 +1223,7 @@ function cardHtml(d) {
         (d.video ? `<span class="badge vbadge">${uiIcon('play')}${esc(t('dishVideo'))}</span>` : '');
     const left = (!d.stop && d.left != null && d.left <= 5) ? ` · ${esc(t('left'))}: ${d.left}` : '';
     const control = d.stop ? `<span class="stopped-label">${esc(t('stop'))}</span>` : shut(d) && !q ? setLockHtml(d) : (tableId && S.features.ordering ? qtyHtml(d.id, q) : '');
-    const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${d.desc ? `<div class="desc">${esc(bqCard(d.desc))}</div>` : ''}${d.hours && !shut(d) ? `<div class="set-time">${uiIcon('clock')}${esc(d.hours.replace('-', '–'))}</div>` : ''}
+    const info = `<div class="info">${badge}<div class="name">${esc(d.name)}</div>${bqNote(d.desc).rest ? `<div class="desc">${esc(bqCard(bqNote(d.desc).rest))}</div>` : ''}${d.hours && !shut(d) ? `<div class="set-time">${uiIcon('clock')}${esc(d.hours.replace('-', '–'))}</div>` : ''}
         <div class="bottom"><span class="price">${money(d.price)}${d.weight ? perKg() : ''}<small style="color:var(--muted);font-weight:600;font-size:12px">${left}</small></span><span id="q-${d.id}" onclick="event.stopPropagation()">${control}</span></div></div>`;
     const inner = window.LAYOUT === 'list' ? info + img : img + info;
     return `<div class="card ${d.stop ? 'stopped' : ''} ${shut(d) ? 'shut' : ''}" onclick="openProduct('${d.id}')">${inner}</div>`;
@@ -1445,6 +1447,14 @@ function bqPer(ln) {   // «1 nəfər üçün» → «1 nəfər»; «Ana və uş
     if (/^1 nəfər üçün$|^на 1 человека$|^per person$|^for 1 person$/i.test(ln)) return bqT('per');
     return ln.length <= 40 ? ln : '';
 }
+// 19.12 (владелец, Nardan): строка описания «Qeyd: …» / «Примечание: …» / «Note: …» — рамкой под названием, а не блюдом в составе
+const BQ_NOTE = /^(?:qeyd|примечание|note)\s*:\s*\S/i;   // на плитке не показываем (владелец) — только в окне
+function bqNote(desc) {
+    const ls = String(desc || '').split(/\r?\n/), n = ls.find(x => BQ_NOTE.test(x.trim()));
+    if (n === undefined) return { note: '', rest: desc };
+    return { note: n.trim(), rest: ls.filter(x => x !== n).join('\n').trim() };
+}
+const bqNoteHtml = note => note ? `<div class="bq-note"><i>🍷</i><span>${esc(note)}</span></div>` : '';
 function bqParse(desc) {
     if (!desc || desc.indexOf('\n') < 0) return null;
     const lines = desc.split(/\r?\n/).map(x => x.trim()).filter(Boolean), secs = []; let per = '';
@@ -1482,7 +1492,7 @@ function openProduct(id) {
         : (d.photo ? `<img class="prod-ph" src="${esc(d.photo)}" alt="">` : '');
     $('product-body').innerHTML = media +
         (d.badge ? badgeHtml(d.badge) : '') +
-        `<h2 style="margin-bottom:6px">${esc(d.name)}</h2>` + bqHtml(d.desc) +
+        `<h2 style="margin-bottom:6px">${esc(d.name)}</h2>` + bqNoteHtml(bqNote(d.desc).note || bqNote((((S.dishes || {})[d.id] || {}).desc || {}).az).note) + bqHtml(bqNote(d.desc).rest) +
         `<div class="sheet-foot" id="prod-foot"></div>`;
     renderProductFoot();
     openSheet('product-sheet');
